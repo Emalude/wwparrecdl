@@ -11,7 +11,7 @@ test:  ## run the test suite
 lint:  ## static checks
 	$(PYTHON) -m ruff check .
 
-experiments:  ## rerun every experiment (about an hour on 10 cores; see experiments/README.md)
+experiments:  ## rerun every experiment (about 2.5 hours on 10 cores; see experiments/README.md)
 	$(PYTHON) experiments/timestep_convergence.py
 	$(PYTHON) experiments/ridge_validation.py --threshold 15 --tag _thr15
 	$(PYTHON) experiments/ridge_validation.py --threshold 10 --tag _thr10
@@ -20,6 +20,10 @@ experiments:  ## rerun every experiment (about an hour on 10 cores; see experime
 	$(PYTHON) experiments/corrected_ridge.py --threshold 15 --dt 0.25 --tag _thr15_dt025
 	$(PYTHON) experiments/recovery_scaling.py simulate
 	$(PYTHON) experiments/recovery_scaling.py train
+	$(PYTHON) experiments/theory_ridge.py
+	$(PYTHON) experiments/design_bank.py --threshold 15
+	$(PYTHON) experiments/design_bank.py --threshold 10
+	$(PYTHON) experiments/posterior_design.py
 
 clean:  ## remove build products
 	rm -rf build dist src/*.egg-info src/wwparrecdl/_simulator.c src/wwparrecdl/*.so .pytest_cache .ruff_cache

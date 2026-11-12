@@ -8,3 +8,4 @@ pytest==9.2.0
 scipy==1.18.1
 setuptools==84.2.1
 torch==2.15.0
+sbi==0.27.0

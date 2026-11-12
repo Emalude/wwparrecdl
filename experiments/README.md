@@ -2,7 +2,7 @@
 
 Experiments on whether `jll` (self-excitation) and `beta` (background-current modulation) can be told apart from behaviour. Results and their interpretation are in [NOTES.md](NOTES.md).
 
-Install the dependencies with `pip install -e ".[recovery,experiments]"` from the repository root. Outputs are written to `results/`. The package versions used for the committed results are in [requirements.txt](requirements.txt).
+Install the dependencies with `pip install -e ".[recovery,inference,experiments]"` from the repository root. Outputs are written to `results/`. The package versions used for the committed results are in [requirements.txt](requirements.txt).
 
 | Script | Question | Run time (10 cores) | Outputs in `results/` |
 |---|---|---|---|
@@ -10,6 +10,9 @@ Install the dependencies with `pip install -e ".[recovery,experiments]"` from th
 | `ridge_validation.py` | Do points on the theoretical iso-λ ridge behave alike across coherences? | 10 s | `ridge_validation{tag}.csv`, `.png` |
 | `corrected_ridge.py` | Is there a ridge, calibrated on behaviour, along which the model is degenerate? | 3 min at a 1 ms step | `corrected_ridge{tag}_calibration.csv`, `_validation.csv`, `_summary.csv`, `.png` |
 | `recovery_scaling.py` | How well does the network recover each parameter, and how much do target scaling and the `jll`–`beta` trade-off matter? | 8 min per dataset to simulate, 3 min to train | `recovery/*.npz` (cached datasets), `recovery_r2.csv`, `recovery_summary.csv` |
+| `theory_ridge.py` | Does the theory predict the ridge and the way coherence breaks it? Needs the outputs of `corrected_ridge.py`. | 1 min | `theory_ridge.csv`, `theory_anchor.csv`, `theory_divergence.csv`, `theory_ridge.png` |
+| `design_bank.py` | Simulates 50,000 parameter sets at six coherences and five trial counts, for the design study. | 25 min per threshold | `design/bank_thr{15,10}.npz` (not committed: 30 MB each) |
+| `posterior_design.py` | Which experimental designs identify `jll` and `beta`? Trains a posterior estimator per design on the bank. | 40 min | `design/posterior_design.csv`, `design/posterior_anchor.npz`, `posterior_design.png` |
 
 ## Reproducing the committed results
 
@@ -17,7 +20,7 @@ Install the dependencies with `pip install -e ".[recovery,experiments]"` from th
 make experiments
 ```
 
-runs every command below, in about an hour:
+runs every command below, in about two and a half hours:
 
 ```bash
 python experiments/timestep_convergence.py
@@ -28,6 +31,10 @@ python experiments/corrected_ridge.py --threshold 10 --tag _thr10
 python experiments/corrected_ridge.py --threshold 15 --dt 0.25 --tag _thr15_dt025
 python experiments/recovery_scaling.py simulate
 python experiments/recovery_scaling.py train
+python experiments/theory_ridge.py
+python experiments/design_bank.py --threshold 15
+python experiments/design_bank.py --threshold 10
+python experiments/posterior_design.py
 ```
 
 `recovery_scaling.py simulate` skips datasets already cached in `results/recovery/`; delete a file to regenerate it.
