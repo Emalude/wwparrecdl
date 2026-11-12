@@ -1,0 +1,10 @@
+# Environment used for the committed results (Python 3.14.5, macOS arm64).
+# The test suite also passes with Python 3.9.6, numpy 2.0.2 and torch 2.8.0.
+Cython==3.3.1
+matplotlib==3.11.2
+numpy==2.5.4
+pandas==3.1.1
+pytest==9.2.0
+scipy==1.18.1
+setuptools==84.2.1
+torch==2.15.0
