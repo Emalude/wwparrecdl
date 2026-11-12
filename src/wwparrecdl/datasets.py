@@ -85,6 +85,58 @@ def simulate_features(parameters, n_trials, coherence, *, seeds, workers=1, **se
     return np.array(rows).reshape(len(jobs), len(FEATURE_NAMES))
 
 
+def simulate_design_features(parameters, coherences, trial_counts, *, seeds, workers=1, **settings):
+    """Summary features of each parameter set under a grid of experimental designs.
+
+    For every parameter set and coherence, ``max(trial_counts)`` trials are simulated once
+    and the features are computed from the first ``n`` trials for each ``n`` in
+    ``trial_counts``. Designs with fewer trials are therefore nested in larger ones.
+
+    Parameters
+    ----------
+    parameters : ndarray, shape (n_samples, 4)
+        Columns ordered as ``constants.PARAMETER_NAMES``.
+    coherences : sequence of float
+        Motion coherences as fractions.
+    trial_counts : sequence of int
+        Numbers of trials per coherence.
+    seeds : sequence of numpy.random.SeedSequence, length n_samples
+        Seed of each sample; each coherence uses a child of it.
+    workers, **settings
+        As in :func:`simulate_features`.
+
+    Returns
+    -------
+    ndarray of float32, shape (n_samples, len(coherences), len(trial_counts), 14)
+        Features ordered as ``features.FEATURE_NAMES``.
+    """
+    parameters = np.asarray(parameters, dtype=float)
+    if parameters.ndim != 2 or parameters.shape[1] != len(c.PARAMETER_NAMES):
+        raise ValueError(f"parameters must have shape (n_samples, {len(c.PARAMETER_NAMES)})")
+    if len(seeds) != len(parameters):
+        raise ValueError("seeds must have one entry per parameter set")
+    trial_counts = [int(n) for n in trial_counts]
+    n_max = max(trial_counts)
+
+    def one_sample(job):
+        (jll, jlr, ndt, beta), seed = job
+        out = np.empty((len(coherences), len(trial_counts), len(FEATURE_NAMES)), dtype=np.float32)
+        for i, (coherence, child) in enumerate(zip(coherences, seed.spawn(len(coherences)))):
+            times, choices = simulate_trials(jll, jlr, beta, coherence, n_max, ndt=ndt, seed=child, **settings)
+            for k, n in enumerate(trial_counts):
+                out[i, k] = summary_features(times[:n], choices[:n])
+        return out
+
+    jobs = list(zip(parameters, seeds))
+    if workers <= 1:
+        rows = [one_sample(job) for job in jobs]
+    else:
+        with ThreadPoolExecutor(workers) as pool:
+            rows = list(pool.map(one_sample, jobs))
+    shape = (len(jobs), len(coherences), len(trial_counts), len(FEATURE_NAMES))
+    return np.array(rows, dtype=np.float32).reshape(shape)
+
+
 def generate_dataset(n_samples=5000, n_trials=10000, coherence=0.15, *, seed=0, fixed=None, workers=1,
                      **settings):
     """Draw parameter sets from the priors and simulate their summary features.

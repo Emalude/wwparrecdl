@@ -74,3 +74,20 @@ def test_load_rejects_incomplete_file(tmp_path):
     np.savez(tmp_path / "bad.npz", features=np.zeros((2, 14)))
     with pytest.raises(KeyError):
         ds.load_dataset(tmp_path / "bad.npz")
+
+
+def test_simulate_design_features_nested_and_reproducible():
+    params = np.array([[0.2609, 0.0497, 200.0, 1.0], [0.27, 0.05, 300.0, 1.005]])
+    seeds = np.random.SeedSequence(9).spawn(2)
+    coherences, counts = [0.0, 0.128], [50, 200]
+    features = ds.simulate_design_features(params, coherences, counts, seeds=seeds)
+    assert features.shape == (2, 2, 2, len(FEATURE_NAMES)) and features.dtype == np.float32
+    again = ds.simulate_design_features(params, coherences, counts, workers=2,
+                                        seeds=np.random.SeedSequence(9).spawn(2))
+    npt.assert_array_equal(features, again)
+    # The 50-trial design is the first 50 trials of the 200-trial one, at each coherence
+    child = np.random.SeedSequence(9).spawn(2)[1].spawn(2)[1]
+    times, choices = simulate_trials(0.27, 0.05, 1.005, 0.128, 200, ndt=300.0, seed=child)
+    npt.assert_allclose(features[1, 1, 0], summary_features(times[:50], choices[:50]), rtol=1e-6)
+    npt.assert_allclose(features[1, 1, 1], summary_features(times, choices), rtol=1e-6)
+    assert features[0, 1, 1, 0] > features[0, 0, 1, 0]  # accuracy rises with coherence

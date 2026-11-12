@@ -22,9 +22,10 @@ classifiers = [
 
 [project.optional-dependencies]
 recovery = ["torch>=2.0"]
+inference = ["sbi>=0.23", "torch>=2.0"]
 experiments = ["matplotlib>=3.5", "pandas>=1.5", "scipy>=1.9"]
 test = ["pytest>=7"]
-dev = ["wwparrecdl[recovery,experiments,test]", "ruff"]
+dev = ["wwparrecdl[recovery,inference,experiments,test]", "ruff"]
 
 [project.urls]
 Repository = "https://github.com/Emalude/wwparrecdl"

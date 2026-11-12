@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Theory.** `theory.mean_rate` and a `noise_sd` argument on the normal-form functions give the noise-averaged transfer function. `theory.reduced_model`, `theory.first_passage` and `theory.decision_statistics` implement a one-dimensional reduced model of the decision that predicts accuracy and mean decision times.
+- **Design grids.** `datasets.simulate_design_features` simulates parameter sets at several coherences and nested trial counts.
+- **Experiments.** `theory_ridge.py` (theory against the simulated ridge), `design_bank.py` and `posterior_design.py` (posterior estimation with `sbi` under 40 experimental designs).
+- The `inference` extra installs `sbi`.
+
+### Changed
+
+- `theory.symmetric_fixed_points` brackets roots on 4,001 grid points instead of 200,001; roots are still refined by bisection.
+
 ## 0.3.0 (2026-11-11)
 
 The simulator's numerical scheme was replaced. **Results differ from those of earlier versions**, including the thesis; all experiments were rerun from scratch.

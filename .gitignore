@@ -24,3 +24,7 @@ venv/
 
 # Simulated datasets and trained models (regenerate with the scripts)
 data/
+experiments/results/design/bank_*.npz
+
+# Training logs written by sbi
+sbi-logs/

@@ -20,7 +20,7 @@ python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 ```
 
-`dev` installs everything. The smaller options are `pip install -e .` (simulator, features and theory; needs only NumPy), `.[recovery]` (adds PyTorch for the network) and `.[experiments]` (adds pandas, matplotlib and SciPy).
+`dev` installs everything. The smaller options are `pip install -e .` (simulator, features and theory; needs only NumPy), `.[recovery]` (adds PyTorch for the network), `.[inference]` (adds `sbi` for posterior estimation) and `.[experiments]` (adds pandas, matplotlib and SciPy).
 
 Python 3.9 or later is required. After editing `src/wwparrecdl/_simulator.pyx`, run `pip install -e .` again to rebuild it.
 
@@ -35,8 +35,9 @@ times, choices = simulate_trials(jll=0.2609, jlr=0.0497, beta=1.0, coherence=0.1
 features.accuracy(choices)                  # fraction correct among decided trials
 features.summary_features(times, choices)   # the 14 features used for recovery
 
-# Distance to the bifurcation at the same point
-theory.normal_form(0.2609, 1.0, constants.I0)["lambda"]   # 1.251 per second
+# Growth rate of the decision mode at the same point, and reduced-model predictions
+theory.normal_form(0.2609, 1.0, constants.I0, noise_sd=theory.noise_sd())["lambda"]   # 2.20 per second
+theory.decision_statistics(0.2609, 1.0, coherence=0.15)   # accuracy and mean decision times
 ```
 
 `choices` is 1 for correct, 0 for error and −1 for a non-decision (no threshold crossing within 2.5 s). `times` is in ms. `seed` accepts anything `numpy.random.default_rng` does, and a given seed gives the same random stream on every platform.
@@ -69,7 +70,7 @@ Every script documents its options under `--help`. To hold a parameter fixed, pa
 | `src/wwparrecdl/features.py` | Summary statistics |
 | `src/wwparrecdl/datasets.py` | Dataset generation in parallel, saving and loading |
 | `src/wwparrecdl/recovery.py` | Network, data preparation, training and scoring (needs PyTorch) |
-| `src/wwparrecdl/theory.py` | Fixed points, normal form, iso-λ ridge |
+| `src/wwparrecdl/theory.py` | Fixed points, noise-averaged normal form, reduced model of the decision |
 | `src/wwparrecdl/reference.py` | Pure-Python single trial with trajectories, identical to the simulator |
 | `scripts/` | Command-line pipeline |
 | `experiments/` | Identifiability experiments, their results and notes |

@@ -78,15 +78,41 @@ A trial is a **non-decision** in two cases: neither population reaches the thres
 
 The thesis code differed in several of these points; [CHANGELOG.md](../CHANGELOG.md) lists the differences.
 
-## Deterministic analysis
+## Theory
 
-`wwparrecdl.theory` works with the noiseless model in seconds, nA and Hz.
+`wwparrecdl.theory` analyses the model in seconds, nA and Hz.
+
+### Normal form
 
 - **Symmetric fixed points.** At zero coherence, states with $S_1 = S_2 = S^*$ satisfy $-S^*/\tau_S + (1 - S^*)\,\gamma\,H(x^*) = 0$ with $x^* = (J_{ll} - J_{lr})\,S^* + \beta I_0 + J_{ext}\mu_0$.
-- **Growth rate of the decision mode.** Linearising around the lowest symmetric fixed point, the difference $S_1 - S_2$ grows at rate $\lambda = g\,(J_{ll} + J_{lr}) - 1/\tau_S - \gamma H(x^*)$, with effective gain $g = (1 - S^*)\,\gamma\,H'(x^*)$. At the reference point $\lambda$ = 1.251 per second.
-- **Iso-λ ridge.** `iso_lambda_beta` finds the `beta` that keeps $\lambda$ constant as `jll` varies. This is the first-order prediction for the direction in which `jll` and `beta` trade off; the experiments measure how far the behaviour follows it.
+- **Growth rate of the decision mode.** Linearising around the lowest symmetric fixed point, the difference $u = S_1 - S_2$ grows at rate $\lambda = g\,(J_{ll} + J_{lr}) - 1/\tau_S - \gamma H(x^*)$, with effective gain $g = (1 - S^*)\,\gamma\,H'(x^*)$.
 - **Background current.** $I_0$ enters only through $\beta I_0$, so changing $I_0$ is equivalent to rescaling `beta` (apart from the noise amplitude, which is tied to $I_0$).
 - **Resting state.** `symmetric_fixed_points(..., stimulus_current=0)` gives the fixed points before stimulus onset; the lowest one is the starting state of the simulator.
+
+### Noise-averaged transfer function
+
+The noise currents are fifty times faster than the gating variables, which therefore respond to the average of $H$ over the noise:
+
+$$\bar H(x) = \mathrm{E}\left[H(x + n)\right], \qquad n \sim N(0, s^2), \quad s = \sigma_{noise}/\sqrt{2} .$$
+
+Because $H$ is convex, $\bar H > H$: noise raises the symmetric state and the growth rate. At the reference point $S^*$ goes from 0.171 to 0.202 and $\lambda$ from 1.25 to 2.20 per second. Every function above takes a `noise_sd` argument that replaces $H$ by $\bar H$ (`theory.mean_rate`).
+
+### Reduced model of the decision
+
+Linearising the noise-averaged model, the decision mode follows
+
+$$\frac{du}{dt} = \lambda\,u + g\,\left(2 J_{ext}\mu_0\,c + n_1 - n_2\right),$$
+
+and a decision is made when $|u|$ reaches $\theta_u = 2\,(S_\theta - S^*)$, with $S_1 + S_2$ held at its symmetric value. The fast noise $n_1 - n_2$ is replaced by white noise with the same integrated autocovariance, $4 s^2 \tau_{noise}$.
+
+Dividing $u$ by $\theta_u$ leaves two numbers: the growth rate $\lambda$ and the gain $k = g/\theta_u$, which scales the stimulus and the noise alike. **In the reduced model, behaviour depends on `jll` and `beta` only through $\lambda$ and $k$.** Accuracy and mean decision times follow from the first-passage problem of this process, which `theory.first_passage` solves numerically; `theory.decision_statistics` returns them for a parameter set.
+
+Two consequences, tested in `experiments/theory_ridge.py`:
+
+- **The ridge.** Changing `jll` and compensating with `beta` can keep $\lambda$ constant, which keeps behaviour nearly unchanged: this is the identifiability ridge.
+- **Why the ridge is not exact.** $k$ changes along it (by about a third between `jll` = 0.25 and 0.30), and noise-driven decisions at low coherence and stimulus-driven decisions at high coherence depend on $k$ differently. A `beta` that equalises reaction times at one coherence therefore leaves a difference at others.
+
+The reduced model ignores the relaxation from the resting state to the symmetric state and all nonlinear terms, so it is an approximation: at the reference point it predicts accuracy within 0.05 and mean decision time within 6%.
 
 ## References
 
