@@ -7,7 +7,7 @@ The package contains:
 - a fast Cython simulator of the two-variable model, extended with a background-current modulation `beta` and a non-decision time `ndt`;
 - summary statistics of choices and reaction times, and a multilayer perceptron that recovers model parameters from them;
 - the deterministic analysis (fixed points, normal-form quantities) used to study which parameters can be told apart;
-- the experiments on the `jll`–`beta` identifiability ridge.
+- posterior estimation with `sbi`, and the experiments on the `jll`–`beta` identifiability ridge.
 
 The model and its implementation are described in [docs/model.md](docs/model.md).
 
@@ -69,7 +69,8 @@ Every script documents its options under `--help`. To hold a parameter fixed, pa
 | `src/wwparrecdl/constants.py` | Model constants and priors, the single source of truth |
 | `src/wwparrecdl/features.py` | Summary statistics |
 | `src/wwparrecdl/datasets.py` | Dataset generation in parallel, saving and loading |
-| `src/wwparrecdl/recovery.py` | Network, data preparation, training and scoring (needs PyTorch) |
+| `src/wwparrecdl/recovery.py` | Regression network, data preparation, training and scoring (needs PyTorch) |
+| `src/wwparrecdl/inference.py` | Posterior estimation and its diagnostics (needs `sbi`) |
 | `src/wwparrecdl/theory.py` | Fixed points, noise-averaged normal form, reduced model of the decision |
 | `src/wwparrecdl/reference.py` | Pure-Python single trial with trajectories, identical to the simulator |
 | `scripts/` | Command-line pipeline |

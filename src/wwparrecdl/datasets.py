@@ -103,7 +103,8 @@ def simulate_design_features(parameters, coherences, trial_counts, *, seeds, wor
     seeds : sequence of numpy.random.SeedSequence, length n_samples
         Seed of each sample; each coherence uses a child of it.
     workers, **settings
-        As in :func:`simulate_features`.
+        As in :func:`simulate_features`. In addition, a setting may be an array with one
+        value per parameter set, for example ``threshold=thresholds``.
 
     Returns
     -------
@@ -117,17 +118,23 @@ def simulate_design_features(parameters, coherences, trial_counts, *, seeds, wor
         raise ValueError("seeds must have one entry per parameter set")
     trial_counts = [int(n) for n in trial_counts]
     n_max = max(trial_counts)
+    per_sample = {key: np.asarray(value, dtype=float) for key, value in settings.items() if np.ndim(value) == 1}
+    shared = {key: value for key, value in settings.items() if key not in per_sample}
+    for key, value in per_sample.items():
+        if len(value) != len(parameters):
+            raise ValueError(f"{key} must be a scalar or have one value per parameter set")
 
     def one_sample(job):
-        (jll, jlr, ndt, beta), seed = job
+        index, (jll, jlr, ndt, beta), seed = job
+        own = {key: float(value[index]) for key, value in per_sample.items()}
         out = np.empty((len(coherences), len(trial_counts), len(FEATURE_NAMES)), dtype=np.float32)
         for i, (coherence, child) in enumerate(zip(coherences, seed.spawn(len(coherences)))):
-            times, choices = simulate_trials(jll, jlr, beta, coherence, n_max, ndt=ndt, seed=child, **settings)
+            times, choices = simulate_trials(jll, jlr, beta, coherence, n_max, ndt=ndt, seed=child, **shared, **own)
             for k, n in enumerate(trial_counts):
                 out[i, k] = summary_features(times[:n], choices[:n])
         return out
 
-    jobs = list(zip(parameters, seeds))
+    jobs = list(zip(range(len(parameters)), parameters, seeds))
     if workers <= 1:
         rows = [one_sample(job) for job in jobs]
     else:

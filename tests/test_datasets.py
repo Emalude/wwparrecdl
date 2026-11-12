@@ -91,3 +91,16 @@ def test_simulate_design_features_nested_and_reproducible():
     npt.assert_allclose(features[1, 1, 0], summary_features(times[:50], choices[:50]), rtol=1e-6)
     npt.assert_allclose(features[1, 1, 1], summary_features(times, choices), rtol=1e-6)
     assert features[0, 1, 1, 0] > features[0, 0, 1, 0]  # accuracy rises with coherence
+
+
+def test_simulate_design_features_per_sample_settings():
+    params = np.tile([0.2609, 0.0497, 200.0, 1.0], (2, 1))
+    seeds = lambda: np.random.SeedSequence(4).spawn(2)  # noqa: E731
+    features = ds.simulate_design_features(params, [0.128], [300], seeds=seeds(), threshold=np.array([10.0, 18.0]))
+    for row, threshold in enumerate((10.0, 18.0)):
+        single = ds.simulate_design_features(params, [0.128], [300], seeds=seeds(), threshold=threshold)
+        npt.assert_array_equal(features[row], single[row])
+    mean_rt = FEATURE_NAMES.index("mean_rt_correct")
+    assert features[0, 0, 0, mean_rt] < features[1, 0, 0, mean_rt]  # lower threshold: faster
+    with pytest.raises(ValueError):
+        ds.simulate_design_features(params, [0.128], [300], seeds=seeds(), threshold=np.array([10.0, 12.0, 14.0]))

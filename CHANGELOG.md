@@ -5,9 +5,9 @@
 ### Added
 
 - **Theory.** `theory.mean_rate` and a `noise_sd` argument on the normal-form functions give the noise-averaged transfer function. `theory.reduced_model`, `theory.first_passage` and `theory.decision_statistics` implement a one-dimensional reduced model of the decision that predicts accuracy and mean decision times.
-- **Design grids.** `datasets.simulate_design_features` simulates parameter sets at several coherences and nested trial counts.
-- **Experiments.** `theory_ridge.py` (theory against the simulated ridge), `design_bank.py` and `posterior_design.py` (posterior estimation with `sbi` under 40 experimental designs).
-- The `inference` extra installs `sbi`.
+- **Design grids.** `datasets.simulate_design_features` simulates parameter sets at several coherences and nested trial counts; a setting such as the threshold can differ between parameter sets.
+- **Posterior estimation.** `wwparrecdl.inference` (needs `sbi`, installed by the `inference` extra) trains an amortised posterior estimator for box-bounded parameters and summarises its width, calibration and correlations.
+- **Experiments.** `theory_ridge.py` (theory against the simulated ridge), `design_bank.py` and `posterior_design.py` (posteriors under 40 single- and two-threshold designs), `threshold_design.py` (a speed–accuracy manipulation with unknown thresholds) and `estimator_checks.py` (convergence of the posterior estimators).
 
 ### Changed
 
