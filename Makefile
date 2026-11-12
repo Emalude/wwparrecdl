@@ -1,12 +1,25 @@
-flake8:
-	@if command -v flake8 > /dev/null; then \
-		echo "Running flake8"; \
-		flake8 flake8 --ignore N802,N806 `find . -name \*.py | grep -v setup.py | grep -v /doc/`; \
-	else \
-		echo "flake8 not found, please install it!"; \
-		exit 1; \
-	fi;
-	@echo "flake8 passed"
+PYTHON ?= python
 
-test:
-	py.test --pyargs shablona --cov-report term-missing --cov=shablona
+.PHONY: install test lint experiments clean
+
+install:  ## editable install with all optional dependencies; builds the simulator
+	$(PYTHON) -m pip install -e ".[dev]"
+
+test:  ## run the test suite
+	$(PYTHON) -m pytest
+
+lint:  ## static checks
+	$(PYTHON) -m ruff check .
+
+experiments:  ## rerun every experiment (about an hour on 10 cores; see experiments/README.md)
+	$(PYTHON) experiments/timestep_convergence.py
+	$(PYTHON) experiments/ridge_validation.py --threshold 15 --tag _thr15
+	$(PYTHON) experiments/ridge_validation.py --threshold 10 --tag _thr10
+	$(PYTHON) experiments/corrected_ridge.py --threshold 15 --tag _thr15
+	$(PYTHON) experiments/corrected_ridge.py --threshold 10 --tag _thr10
+	$(PYTHON) experiments/corrected_ridge.py --threshold 15 --dt 0.25 --tag _thr15_dt025
+	$(PYTHON) experiments/recovery_scaling.py simulate
+	$(PYTHON) experiments/recovery_scaling.py train
+
+clean:  ## remove build products
+	rm -rf build dist src/*.egg-info src/wwparrecdl/_simulator.c src/wwparrecdl/*.so .pytest_cache .ruff_cache

@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the paper below."
+title: "wwparrecdl: simulation and deep-learning parameter recovery for the reduced Wong & Wang decision model"
+type: software
+authors:
+  - family-names: Sicurella
+    given-names: Emanuele
+repository-code: "https://github.com/Emalude/wwparrecdl"
+license: MIT
+version: 0.3.0
+date-released: "2026-11-11"
+preferred-citation:
+  type: conference-paper
+  title: "Deep Learning for parameter recovery from a neural mass model of perceptual decision-making"
+  authors:
+    - family-names: Sicurella
+      given-names: Emanuele
+    - family-names: Zhang
+      given-names: Jiaxiang
+  collection-title: "2022 Conference on Cognitive Computational Neuroscience"
+  year: 2022
+  doi: "10.32470/CCN.2022.1095-0"

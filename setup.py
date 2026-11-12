@@ -1,40 +1,23 @@
+"""Builds the Cython simulator. Project metadata lives in pyproject.toml."""
 import sys
-import os
-from setuptools import setup, find_packages
-PACKAGES = find_packages()
 
-# Get version and release info, which is all stored in wwparrecdl/version.py
-ver_file = os.path.join('wwparrecdl', 'version.py')
-with open(ver_file) as f:
-    exec(f.read())
+import numpy
+from Cython.Build import cythonize
+from setuptools import Extension, setup
 
-# Give setuptools a hint to complain if it's too old a version
-# 24.2.0 added the python_requires option
-# Should match pyproject.toml
-SETUP_REQUIRES = ['setuptools >= 24.2.0']
-# This enables setuptools to install wheel on-the-fly
-SETUP_REQUIRES += ['wheel'] if 'bdist_wheel' in sys.argv else []
+# Forbid fused multiply-add so floating-point results do not depend on the compiler's
+# contraction choices (MSVC does not contract by default and has no such flag).
+compile_args = [] if sys.platform == "win32" else ["-ffp-contract=off"]
 
-opts = dict(name=NAME,
-            maintainer=MAINTAINER,
-            maintainer_email=MAINTAINER_EMAIL,
-            description=DESCRIPTION,
-            long_description=LONG_DESCRIPTION,
-            url=URL,
-            download_url=DOWNLOAD_URL,
-            license=LICENSE,
-            classifiers=CLASSIFIERS,
-            author=AUTHOR,
-            author_email=AUTHOR_EMAIL,
-            platforms=PLATFORMS,
-            version=VERSION,
-            packages=PACKAGES,
-            package_data=PACKAGE_DATA,
-            install_requires=REQUIRES,
-            python_requires=PYTHON_REQUIRES,
-            setup_requires=SETUP_REQUIRES,
-            requires=REQUIRES)
-
-
-if __name__ == '__main__':
-    setup(**opts)
+setup(
+    ext_modules=cythonize(
+        [Extension(
+            "wwparrecdl._simulator",
+            ["src/wwparrecdl/_simulator.pyx"],
+            include_dirs=[numpy.get_include()],
+            define_macros=[("NPY_NO_DEPRECATED_API", "NPY_1_7_API_VERSION")],
+            extra_compile_args=compile_args,
+        )],
+        language_level=3,
+    )
+)
