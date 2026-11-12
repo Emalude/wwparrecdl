@@ -1,0 +1,101 @@
+scenario,coherence_set,n_trials,separation_low,separation_high,n_test,jll_iqr_ratio
+"two conditions, thresholds known",12.8,125,0.0000,1.0000,166,0.9164
+"two conditions, thresholds known",12.8,125,1.0000,2.0000,170,0.8788
+"two conditions, thresholds known",12.8,125,2.0000,4.0000,238,0.8253
+"two conditions, thresholds known",12.8,125,4.0000,6.0000,188,0.7678
+"two conditions, thresholds known",12.8,125,6.0000,12.0000,238,0.6538
+"two conditions, thresholds known",12.8,250,0.0000,1.0000,166,0.8989
+"two conditions, thresholds known",12.8,250,1.0000,2.0000,170,0.8559
+"two conditions, thresholds known",12.8,250,2.0000,4.0000,238,0.7848
+"two conditions, thresholds known",12.8,250,4.0000,6.0000,188,0.6938
+"two conditions, thresholds known",12.8,250,6.0000,12.0000,238,0.5852
+"two conditions, thresholds known",12.8,500,0.0000,1.0000,166,0.8606
+"two conditions, thresholds known",12.8,500,1.0000,2.0000,170,0.8297
+"two conditions, thresholds known",12.8,500,2.0000,4.0000,238,0.7614
+"two conditions, thresholds known",12.8,500,4.0000,6.0000,188,0.6538
+"two conditions, thresholds known",12.8,500,6.0000,12.0000,238,0.5429
+"two conditions, thresholds known",12.8,1000,0.0000,1.0000,166,0.7792
+"two conditions, thresholds known",12.8,1000,1.0000,2.0000,170,0.6877
+"two conditions, thresholds known",12.8,1000,2.0000,4.0000,238,0.5942
+"two conditions, thresholds known",12.8,1000,4.0000,6.0000,188,0.4659
+"two conditions, thresholds known",12.8,1000,6.0000,12.0000,238,0.3657
+"two conditions, thresholds known",12.8,2000,0.0000,1.0000,166,0.8196
+"two conditions, thresholds known",12.8,2000,1.0000,2.0000,170,0.7725
+"two conditions, thresholds known",12.8,2000,2.0000,4.0000,238,0.6886
+"two conditions, thresholds known",12.8,2000,4.0000,6.0000,188,0.5752
+"two conditions, thresholds known",12.8,2000,6.0000,12.0000,238,0.4693
+"two conditions, thresholds known",all six,125,0.0000,1.0000,166,0.7990
+"two conditions, thresholds known",all six,125,1.0000,2.0000,170,0.7252
+"two conditions, thresholds known",all six,125,2.0000,4.0000,238,0.6547
+"two conditions, thresholds known",all six,125,4.0000,6.0000,188,0.5328
+"two conditions, thresholds known",all six,125,6.0000,12.0000,238,0.4265
+"two conditions, thresholds known",all six,250,0.0000,1.0000,166,0.6758
+"two conditions, thresholds known",all six,250,1.0000,2.0000,170,0.5960
+"two conditions, thresholds known",all six,250,2.0000,4.0000,238,0.4944
+"two conditions, thresholds known",all six,250,4.0000,6.0000,188,0.4087
+"two conditions, thresholds known",all six,250,6.0000,12.0000,238,0.3276
+"two conditions, thresholds known",all six,500,0.0000,1.0000,166,0.7492
+"two conditions, thresholds known",all six,500,1.0000,2.0000,170,0.6623
+"two conditions, thresholds known",all six,500,2.0000,4.0000,238,0.5578
+"two conditions, thresholds known",all six,500,4.0000,6.0000,188,0.4379
+"two conditions, thresholds known",all six,500,6.0000,12.0000,238,0.3556
+"two conditions, thresholds known",all six,1000,0.0000,1.0000,166,0.6994
+"two conditions, thresholds known",all six,1000,1.0000,2.0000,170,0.6360
+"two conditions, thresholds known",all six,1000,2.0000,4.0000,238,0.5384
+"two conditions, thresholds known",all six,1000,4.0000,6.0000,188,0.3927
+"two conditions, thresholds known",all six,1000,6.0000,12.0000,238,0.3170
+"two conditions, thresholds known",all six,2000,0.0000,1.0000,166,0.7434
+"two conditions, thresholds known",all six,2000,1.0000,2.0000,170,0.6950
+"two conditions, thresholds known",all six,2000,2.0000,4.0000,238,0.6100
+"two conditions, thresholds known",all six,2000,4.0000,6.0000,188,0.4753
+"two conditions, thresholds known",all six,2000,6.0000,12.0000,238,0.3576
+"two conditions, thresholds free",12.8,125,0.0000,1.0000,166,0.9177
+"two conditions, thresholds free",12.8,125,1.0000,2.0000,170,0.9084
+"two conditions, thresholds free",12.8,125,2.0000,4.0000,238,0.9061
+"two conditions, thresholds free",12.8,125,4.0000,6.0000,188,0.9179
+"two conditions, thresholds free",12.8,125,6.0000,12.0000,238,0.8740
+"two conditions, thresholds free",12.8,250,0.0000,1.0000,166,0.9417
+"two conditions, thresholds free",12.8,250,1.0000,2.0000,170,0.9220
+"two conditions, thresholds free",12.8,250,2.0000,4.0000,238,0.9072
+"two conditions, thresholds free",12.8,250,4.0000,6.0000,188,0.8872
+"two conditions, thresholds free",12.8,250,6.0000,12.0000,238,0.8125
+"two conditions, thresholds free",12.8,500,0.0000,1.0000,166,0.9070
+"two conditions, thresholds free",12.8,500,1.0000,2.0000,170,0.8985
+"two conditions, thresholds free",12.8,500,2.0000,4.0000,238,0.8970
+"two conditions, thresholds free",12.8,500,4.0000,6.0000,188,0.8744
+"two conditions, thresholds free",12.8,500,6.0000,12.0000,238,0.7748
+"two conditions, thresholds free",12.8,1000,0.0000,1.0000,166,0.8981
+"two conditions, thresholds free",12.8,1000,1.0000,2.0000,170,0.8963
+"two conditions, thresholds free",12.8,1000,2.0000,4.0000,238,0.8951
+"two conditions, thresholds free",12.8,1000,4.0000,6.0000,188,0.8534
+"two conditions, thresholds free",12.8,1000,6.0000,12.0000,238,0.7544
+"two conditions, thresholds free",12.8,2000,0.0000,1.0000,166,0.9065
+"two conditions, thresholds free",12.8,2000,1.0000,2.0000,170,0.9104
+"two conditions, thresholds free",12.8,2000,2.0000,4.0000,238,0.9067
+"two conditions, thresholds free",12.8,2000,4.0000,6.0000,188,0.8726
+"two conditions, thresholds free",12.8,2000,6.0000,12.0000,238,0.8017
+"two conditions, thresholds free",all six,125,0.0000,1.0000,166,0.8508
+"two conditions, thresholds free",all six,125,1.0000,2.0000,170,0.8503
+"two conditions, thresholds free",all six,125,2.0000,4.0000,238,0.8570
+"two conditions, thresholds free",all six,125,4.0000,6.0000,188,0.8457
+"two conditions, thresholds free",all six,125,6.0000,12.0000,238,0.7390
+"two conditions, thresholds free",all six,250,0.0000,1.0000,166,0.8702
+"two conditions, thresholds free",all six,250,1.0000,2.0000,170,0.8556
+"two conditions, thresholds free",all six,250,2.0000,4.0000,238,0.8692
+"two conditions, thresholds free",all six,250,4.0000,6.0000,188,0.8465
+"two conditions, thresholds free",all six,250,6.0000,12.0000,238,0.7524
+"two conditions, thresholds free",all six,500,0.0000,1.0000,166,0.8386
+"two conditions, thresholds free",all six,500,1.0000,2.0000,170,0.8640
+"two conditions, thresholds free",all six,500,2.0000,4.0000,238,0.8445
+"two conditions, thresholds free",all six,500,4.0000,6.0000,188,0.8562
+"two conditions, thresholds free",all six,500,6.0000,12.0000,238,0.7443
+"two conditions, thresholds free",all six,1000,0.0000,1.0000,166,0.8562
+"two conditions, thresholds free",all six,1000,1.0000,2.0000,170,0.8485
+"two conditions, thresholds free",all six,1000,2.0000,4.0000,238,0.8403
+"two conditions, thresholds free",all six,1000,4.0000,6.0000,188,0.8030
+"two conditions, thresholds free",all six,1000,6.0000,12.0000,238,0.7273
+"two conditions, thresholds free",all six,2000,0.0000,1.0000,166,0.8645
+"two conditions, thresholds free",all six,2000,1.0000,2.0000,170,0.8522
+"two conditions, thresholds free",all six,2000,2.0000,4.0000,238,0.8402
+"two conditions, thresholds free",all six,2000,4.0000,6.0000,188,0.8088
+"two conditions, thresholds free",all six,2000,6.0000,12.0000,238,0.7330

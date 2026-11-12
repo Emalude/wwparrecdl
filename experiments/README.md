@@ -13,6 +13,8 @@ Install the dependencies with `pip install -e ".[recovery,inference,experiments]
 | `theory_ridge.py` | Does the theory predict the ridge and the way coherence breaks it? Needs the outputs of `corrected_ridge.py`. | 1 min | `theory_ridge.csv`, `theory_anchor.csv`, `theory_divergence.csv`, `theory_ridge.png` |
 | `design_bank.py` | Simulates 50,000 parameter sets at six coherences and five trial counts, for the design study. | 25 min per threshold | `design/bank_thr{15,10}.npz` (not committed: 30 MB each) |
 | `posterior_design.py` | Which experimental designs identify `jll` and `beta`? Trains a posterior estimator per design on the bank. | 40 min | `design/posterior_design.csv`, `design/posterior_anchor.npz`, `posterior_design.png` |
+| `threshold_design.py` | Does a speed–accuracy manipulation identify `jll` when the two thresholds are unknown? Simulates its own bank with random thresholds, then fits posteriors. | 50 min to simulate, 40 min to fit | `design/bank_thresholds.npz` (not committed: 60 MB), `design/threshold_design.csv`, `design/threshold_separation.csv`, `threshold_design.png` |
+| `estimator_checks.py` | Are the posterior estimators, not the data, the limit? Retrains three key designs with fewer simulations and several seeds. Needs all three banks. | 15 min | `design/estimator_checks.csv` |
 
 ## Reproducing the committed results
 
@@ -20,7 +22,7 @@ Install the dependencies with `pip install -e ".[recovery,inference,experiments]
 make experiments
 ```
 
-runs every command below, in about two and a half hours:
+runs every command below, in about four hours:
 
 ```bash
 python experiments/timestep_convergence.py
@@ -35,6 +37,9 @@ python experiments/theory_ridge.py
 python experiments/design_bank.py --threshold 15
 python experiments/design_bank.py --threshold 10
 python experiments/posterior_design.py
+python experiments/threshold_design.py simulate
+python experiments/threshold_design.py fit
+python experiments/estimator_checks.py
 ```
 
 `recovery_scaling.py simulate` skips datasets already cached in `results/recovery/`; delete a file to regenerate it.

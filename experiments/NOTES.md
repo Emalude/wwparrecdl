@@ -8,25 +8,28 @@ Settings unless stated: `I0` = 0.3255 nA, `jlr` = 0.0497, `ndt` = 0, 1 ms step, 
 
 **What the data can identify**
 
-1. **With a single threshold, no design tested identifies `jll`.** Across six coherence sets and 125 to 2,000 trials per coherence (up to 12,000 trials), the posterior SD of `jll` stays at 0.90 to 1.00 of its prior SD. `beta` narrows to about half its prior, and the two are strongly correlated in the posterior (down to −0.94).
-2. **Part of the freedom is absorbed by `jlr` and `ndt`.** If those two are known, six coherences with 2,000 trials each narrow `jll` to 0.34 of its prior, and the coherence range matters: at equal trials, adding a high coherence helps more than adding a low one.
-3. **A second threshold breaks the degeneracy.** With trials at both 15 and 10 Hz (thresholds assumed known), `jll` narrows to 0.30 of its prior with six coherences and 2,000 trials per condition. Even 250 trials at one coherence under each threshold (500 trials) does better (0.78) than any single-threshold design.
-4. **The posteriors are calibrated.** Central 50% and 90% intervals cover the true value in 46–55% and 89–93% of test cases.
+1. **With a single threshold, no design tested identifies `jll`.** Across six coherence sets and 125 to 2,000 trials per coherence (up to 12,000 trials), the posterior of `jll` stays at 0.91 to 1.00 of its prior width. `beta` narrows to 0.53 to 0.69 of its prior, and the two are strongly correlated in the posterior (down to −0.94).
+2. **Part of the freedom is absorbed by `jlr` and `ndt`.** If those two are known, six coherences with 2,000 trials each narrow `jll` to 0.24 of its prior width, against 0.51 for one coherence. More coherences and more trials both help; high coherences alone help least.
+3. **A second threshold breaks the degeneracy only if both thresholds are known.** With trials at 15 and 10 Hz and the thresholds known, `jll` narrows to 0.26 with six coherences and 2,000 trials per condition, and 250 trials at one coherence under each threshold (500 trials) already give 0.67.
+4. **With unknown thresholds, a speed–accuracy manipulation does not identify `jll`.** When each condition's threshold has to be inferred, `jll` stays at 0.81 to 0.91 of its prior width, and the thresholds themselves are hardly identified. Even threshold differences of 6 Hz or more leave it at 0.73.
+5. **These posteriors are calibrated, and the negative results do not depend on the estimator's training budget.** Central 50% and 90% intervals cover the true value in 47–57% and 88–94% of test cases, and the widths in points 1 and 4 do not shrink with more simulations.
 
 **Why**
 
-5. **Noise explains the tilt of the ridge.** The iso-λ curve of the noise-averaged model predicts the simulated ridge at 15 Hz to within 0.0002 in `beta`; the noiseless curve is off by up to 0.0025.
-6. **A two-number reduced model predicts the ridge at both thresholds** to within 0.0005, and predicts accuracy within 0.05 and mean decision time within 6% at the anchor.
-7. **It also explains why high coherence helps.** The model's gain changes by a third along the ridge, and low- and high-coherence decisions depend on it differently. The predicted RT differences have the right sign and coherence-dependence, but are 1.3 to 5.5 times too large at 51.2% coherence.
+6. **Noise explains the tilt of the ridge.** The iso-λ curve of the noise-averaged model predicts the simulated ridge at 15 Hz to within 0.0002 in `beta`; the noiseless curve is off by up to 0.0025.
+7. **A two-number reduced model predicts the ridge at both thresholds** to within 0.0005, and predicts accuracy within 0.05 and mean decision time within 6% at the anchor.
+8. **It also explains why high coherence helps a little.** The model's gain changes by a third along the ridge, and low- and high-coherence decisions depend on it differently. The predicted RT differences have the right sign and coherence-dependence, but are 1.3 to 5.5 times too large at 51.2% coherence.
+
+9. **It accounts for what each design identifies.** Each condition yields two numbers (a growth rate and a gain) plus the non-decision time. Counting these against the unknowns gives one undetermined direction with a single known threshold, none with two known thresholds, and two with two unknown thresholds, as observed.
 
 **Direct tests of the ridge**
 
-8. **Points on the noiseless iso-λ ridge do not behave alike.** Between its ends, accuracy differs by up to 3.1 points and RT by up to 18% (14% at 10 Hz). A shift of 0.01 in `beta` off the ridge changes RT by 36% or more.
-9. **A ridge calibrated on behaviour is degenerate up to 12.8% coherence** (with `jlr` and `ndt` fixed): choice and RT distributions are statistically indistinguishable with 10,000 trials per coherence.
-10. **High coherence separates the points.** At 51.2% coherence, RT on the calibrated ridge differs from the anchor by up to 1.9% at 15 Hz and 5.6% at 10 Hz. Detecting it needs about 2,200 to 5,600 trials per coherence at 15 Hz and 300 to 830 at 10 Hz.
-11. **Firing rates separate the points.** The winner's attractor rate at 15% coherence goes from 24 to 36 Hz along the ridge. Its rate at the decision changes much less, from 20.2 to 22.2 Hz.
-12. **The regression network recovers `jll` poorly because of the trade-off with `beta`.** With all four parameters free, R² is 0.28 for `jll` and 0.79 for `beta`. Fixing `beta` raises `jll` to 0.90; fixing `jll` raises `beta` to 0.95.
-13. **The results do not depend on the integration step.**
+10. **Points on the noiseless iso-λ ridge do not behave alike.** Between its ends, accuracy differs by up to 3.1 points and RT by up to 18% (14% at 10 Hz). A shift of 0.01 in `beta` off the ridge changes RT by 36% or more.
+11. **A ridge calibrated on behaviour is degenerate up to 12.8% coherence** (with `jlr` and `ndt` fixed): choice and RT distributions are statistically indistinguishable with 10,000 trials per coherence.
+12. **High coherence separates the points.** At 51.2% coherence, RT on the calibrated ridge differs from the anchor by up to 1.9% at 15 Hz and 5.6% at 10 Hz. Detecting it needs about 2,200 to 5,600 trials per coherence at 15 Hz and 300 to 830 at 10 Hz.
+13. **Firing rates separate the points.** The winner's attractor rate at 15% coherence goes from 24 to 36 Hz along the ridge. Its rate at the decision changes much less, from 20.2 to 22.2 Hz.
+14. **The regression network recovers `jll` poorly because of the trade-off with `beta`.** With all four parameters free, R² is 0.28 for `jll` and 0.79 for `beta`. Fixing `beta` raises `jll` to 0.90; fixing `jll` raises `beta` to 0.95.
+15. **The results do not depend on the integration step.**
 
 ## Time-step convergence
 
@@ -229,51 +232,53 @@ Of the 5,000 parameter sets at 15 Hz, 2,620 (52%) pass the training filter. The 
 
 **Simulation bank:** 50,000 parameter sets from the priors, each simulated at six coherences with 2,000 trials, under thresholds of 15 and 10 Hz. Summary features are stored for the first 125, 250, 500, 1,000 and 2,000 trials. Sets with 20% or more non-decisions at zero coherence are excluded, which leaves 22,103 sets valid at both thresholds. The prior is therefore restricted to parameter sets that perform the task.
 
-**Inference:** for each design, a neural posterior estimator (`sbi`, neural spline flow) is trained on the 14 summary features of each condition of the design, for all four parameters. 1,000 parameter sets are held out for testing. Each number below is the median over those test sets.
+**Inference:** for each design, a neural posterior estimator (`wwparrecdl.inference`, a neural spline flow trained with `sbi`) is trained on the 14 summary features of each condition of the design, for all four parameters. 1,000 parameter sets are held out for testing.
 
-### Posterior SD of `jll`, relative to its prior SD
+**Width measure:** the interquartile range (IQR) of the posterior relative to the prior's, as the median over the test sets. A value of 1 means the data say nothing about the parameter. The IQR is used because the SD is inflated by the tails of the estimated density.
+
+### Posterior width of `jll`
 
 | Thresholds | Coherences (%) | 125 trials | 250 | 500 | 1,000 | 2,000 |
 |---|---|---|---|---|---|---|
-| 15 Hz | 12.8 | 0.98 | 0.97 | 0.98 | 0.98 | 0.98 |
-| 15 Hz | 3.2, 12.8 | 0.97 | 0.98 | 0.98 | 0.97 | 0.99 |
-| 15 Hz | 12.8, 51.2 | 0.98 | 0.96 | 0.96 | 0.98 | 0.98 |
-| 15 Hz | 25.6, 51.2 | 0.98 | 0.99 | 0.97 | 0.98 | 1.00 |
-| 15 Hz | 0, 3.2, 6.4, 12.8 | 0.98 | 0.97 | 0.98 | 0.97 | 0.96 |
-| 15 Hz | All six | 0.98 | 0.97 | 0.96 | 0.90 | 0.95 |
-| 15 and 10 Hz | 12.8 | 0.83 | 0.78 | 0.69 | 0.59 | 0.46 |
-| 15 and 10 Hz | All six | 0.61 | 0.49 | 0.44 | 0.37 | 0.30 |
+| 15 Hz | 12.8 | 0.95 | 0.96 | 0.95 | 0.96 | 0.97 |
+| 15 Hz | 3.2, 12.8 | 0.93 | 0.96 | 0.94 | 0.96 | 0.96 |
+| 15 Hz | 12.8, 51.2 | 0.95 | 0.96 | 0.95 | 0.94 | 0.98 |
+| 15 Hz | 25.6, 51.2 | 0.95 | 0.98 | 0.97 | 0.95 | 1.00 |
+| 15 Hz | 0, 3.2, 6.4, 12.8 | 0.97 | 0.96 | 0.96 | 0.93 | 0.97 |
+| 15 Hz | All six | 0.94 | 0.94 | 0.92 | 0.91 | 0.92 |
+| 15 and 10 Hz | 12.8 | 0.75 | 0.67 | 0.56 | 0.49 | 0.38 |
+| 15 and 10 Hz | All six | 0.53 | 0.41 | 0.34 | 0.29 | 0.26 |
 
-Trials are per coherence and per threshold.
+Trials are per coherence and per threshold. The two thresholds are assumed known.
 
 ### The same with `jlr` and `ndt` known
 
 | Thresholds | Coherences (%) | 125 trials | 250 | 500 | 1,000 | 2,000 |
 |---|---|---|---|---|---|---|
-| 15 Hz | 12.8 | 0.93 | 0.88 | 0.79 | 0.74 | 0.64 |
-| 15 Hz | 3.2, 12.8 | 0.87 | 0.81 | 0.69 | 0.62 | 0.54 |
-| 15 Hz | 12.8, 51.2 | 0.84 | 0.77 | 0.71 | 0.58 | 0.49 |
-| 15 Hz | 25.6, 51.2 | 0.91 | 0.85 | 0.78 | 0.69 | 0.67 |
-| 15 Hz | 0, 3.2, 6.4, 12.8 | 0.83 | 0.75 | 0.61 | 0.50 | 0.44 |
-| 15 Hz | All six | 0.70 | 0.60 | 0.48 | 0.40 | 0.34 |
-| 15 and 10 Hz | 12.8 | 0.80 | 0.73 | 0.64 | 0.52 | 0.41 |
-| 15 and 10 Hz | All six | 0.46 | 0.37 | 0.31 | 0.23 | 0.19 |
+| 15 Hz | 12.8 | 0.87 | 0.83 | 0.72 | 0.61 | 0.51 |
+| 15 Hz | 3.2, 12.8 | 0.78 | 0.71 | 0.59 | 0.48 | 0.38 |
+| 15 Hz | 12.8, 51.2 | 0.79 | 0.66 | 0.58 | 0.49 | 0.39 |
+| 15 Hz | 25.6, 51.2 | 0.87 | 0.80 | 0.66 | 0.61 | 0.55 |
+| 15 Hz | 0, 3.2, 6.4, 12.8 | 0.71 | 0.61 | 0.51 | 0.42 | 0.31 |
+| 15 Hz | All six | 0.62 | 0.47 | 0.39 | 0.32 | 0.24 |
+| 15 and 10 Hz | 12.8 | 0.74 | 0.62 | 0.51 | 0.45 | 0.34 |
+| 15 and 10 Hz | All six | 0.41 | 0.31 | 0.25 | 0.19 | 0.18 |
 
 This is the conditional posterior of `jll` and `beta` with the other two parameters at their true values, evaluated on a grid for 200 test sets.
 
-- **At about 2,000 trials in total**, the single-threshold designs give 0.58 to 0.69: one coherence 0.64, 3.2% and 12.8% 0.62, 12.8% and 51.2% 0.58, the four low coherences 0.61, and the two high coherences alone 0.69.
-- **High coherences alone are the worst choice**, and they stop improving beyond 1,000 trials.
+- **At about 2,000 trials in total**, the single-threshold designs give 0.48 to 0.61: one coherence 0.51, 3.2% and 12.8% 0.48, 12.8% and 51.2% 0.49, the four low coherences 0.51, and the two high coherences alone 0.61.
+- **High coherences alone are among the weakest choices**; coherences where accuracy is below ceiling carry most of the information.
 
 ### Other parameters, single threshold
 
-| Parameter | Posterior SD / prior SD, one coherence (12.8%) at 125 to 2,000 trials | All six coherences |
+| Parameter | One coherence (12.8%), 125 to 2,000 trials | All six coherences |
 |---|---|---|
-| `beta` | 0.64 to 0.54 | 0.58 to 0.51 |
-| `beta`, with `jlr` and `ndt` known | 0.52 to 0.36 | 0.39 to 0.19 |
-| `jlr` | 0.77 to 0.54 | 0.69 to 0.45 |
-| `ndt` | 0.40 to 0.21 | 0.16 to 0.20 |
+| `beta` | 0.60 to 0.55 | 0.57 to 0.53 |
+| `beta`, with `jlr` and `ndt` known | 0.55 to 0.33 | 0.39 to 0.16 |
+| `jlr` | 0.74 to 0.43 | 0.64 to 0.33 |
+| `ndt` | 0.29 to 0.13 | 0.11 to 0.07 |
 
-With both thresholds and all six coherences, `beta` reaches 0.31, `jlr` 0.26 and `ndt` 0.15 at 2,000 trials.
+With both thresholds known and all six coherences, `beta` reaches 0.24, `jlr` 0.13 and `ndt` 0.04 at 2,000 trials.
 
 ### Recovery by the posterior mean
 
@@ -282,26 +287,97 @@ R² between posterior mean and true value, at 2,000 trials per condition:
 | Design | `jll` | `beta` |
 |---|---|---|
 | One coherence, 15 Hz | 0.13 | 0.74 |
-| All six coherences, 15 Hz | 0.15 | 0.76 |
-| One coherence, 15 and 10 Hz | 0.78 | 0.89 |
-| All six coherences, 15 and 10 Hz | 0.93 | 0.95 |
+| All six coherences, 15 Hz | 0.16 | 0.76 |
+| One coherence, 15 and 10 Hz known | 0.77 | 0.89 |
+| All six coherences, 15 and 10 Hz known | 0.91 | 0.94 |
 
 ### Posterior at the anchor
 
 A synthetic experiment at the anchor (`jll` 0.2609, `jlr` 0.0497, `ndt` 300 ms, `beta` 1), with 2,000 trials per condition:
 
-| Design | `jll` mean ± SD | `beta` mean ± SD | Correlation |
+| Design | `jll` median (quartiles) | `beta` median (quartiles) | Correlation |
 |---|---|---|---|
-| 12.8%, 15 Hz | 0.272 ± 0.015 | 0.999 ± 0.010 | −0.88 |
-| All six, 15 Hz | 0.273 ± 0.014 | 0.990 ± 0.010 | −0.97 |
-| All six, 15 and 10 Hz | 0.258 ± 0.003 | 1.003 ± 0.005 | −0.79 |
+| 12.8%, 15 Hz | 0.271 (0.259 to 0.286) | 1.000 (0.992 to 1.007) | -0.88 |
+| All six, 15 Hz | 0.272 (0.261 to 0.284) | 0.991 (0.982 to 0.999) | -0.96 |
+| All six, 15 and 10 Hz known | 0.258 (0.256 to 0.260) | 1.003 (1.000 to 1.005) | -0.74 |
 
-The prior SD of `jll` is 0.014. With one threshold the posterior runs along the calibrated ridge across the whole prior range of `jll` (panel d of the figure).
+The quartiles of the prior of `jll` are 0.265 and 0.289. With one threshold the posterior runs along the calibrated ridge across the whole prior range of `jll` (panel d of the figure).
 
 ### Checks
 
-- **Calibration.** Over the 40 designs, central 50% intervals cover the true value in 46% to 55% of test sets and central 90% intervals in 89% to 93%, for every parameter. With 1,000 test sets the sampling error of these figures is 1.6 and 0.9 points.
-- **Posterior predictive check.** For the anchor with all six coherences, all 76 observed features lie inside the 95% interval of data simulated from 200 posterior samples.
+- **Calibration.** Over the 40 designs, central 50% intervals cover the true value in 47% to 57% of test sets and central 90% intervals in 88% to 94%, for every parameter. With 1,000 test sets the sampling error of these figures is 1.6 and 0.9 points.
+- **Posterior predictive check.** For the anchor with all six coherences, 75 of the 76 observed features lie inside the 95% interval of data simulated from 200 posterior samples.
+- **Repeatability.** Two complete runs whose inputs differed only in floating-point rounding gave width estimates that differ with an SD of 0.015; 95% of the differences are below 0.033.
+
+## Speed–accuracy manipulation with unknown thresholds
+
+**Script and outputs:** `threshold_design.py`; `results/design/threshold_design.csv`, `threshold_separation.csv`, `results/threshold_design.png`.
+
+**Design:** a second bank of 50,000 parameter sets, each with two thresholds drawn independently from 8 to 20 Hz and ordered into a speed condition (the lower) and an accuracy condition. Every other parameter is shared between the conditions. 22,478 sets are valid in both. Posteriors are estimated for the accuracy condition alone or for both, with the thresholds either given to the estimator as data (known) or inferred (free).
+
+### Posterior width of `jll`
+
+| Coherences (%) | Scenario | 125 trials | 250 | 500 | 1,000 | 2,000 |
+|---|---|---|---|---|---|---|
+| 12.8 | One condition, threshold known | 0.95 | 0.96 | 0.96 | 0.96 | 0.92 |
+| 12.8 | One condition, threshold free | 0.97 | 0.94 | 0.94 | 0.94 | 0.95 |
+| 12.8 | Two conditions, thresholds known | 0.82 | 0.77 | 0.73 | 0.57 | 0.67 |
+| 12.8 | Two conditions, thresholds free | 0.91 | 0.89 | 0.87 | 0.86 | 0.88 |
+| All six | One condition, threshold known | 0.92 | 0.81 | 0.88 | 0.87 | 0.95 |
+| All six | One condition, threshold free | 0.88 | 0.84 | 0.86 | 0.92 | 0.92 |
+| All six | Two conditions, thresholds known | 0.62 | 0.47 | 0.52 | 0.49 | 0.55 |
+| All six | Two conditions, thresholds free | 0.83 | 0.84 | 0.83 | 0.81 | 0.82 |
+
+The rows with known thresholds are upper bounds: that estimator has not converged (see the check below).
+
+### Posterior width of the thresholds, when free
+
+| Coherences (%) | Threshold, scenario | 125 trials | 250 | 500 | 1,000 | 2,000 |
+|---|---|---|---|---|---|---|
+| 12.8 | Accuracy, one condition | 0.96 | 0.98 | 0.95 | 0.95 | 0.97 |
+| 12.8 | Accuracy, two conditions | 0.93 | 0.96 | 1.00 | 0.95 | 0.97 |
+| All six | Accuracy, one condition | 0.95 | 0.93 | 0.93 | 0.96 | 0.98 |
+| All six | Accuracy, two conditions | 0.95 | 0.94 | 0.92 | 0.88 | 0.95 |
+| 12.8 | Speed, two conditions | 0.80 | 0.80 | 0.78 | 0.74 | 0.74 |
+| All six | Speed, two conditions | 0.71 | 0.73 | 0.69 | 0.68 | 0.71 |
+
+- **With the thresholds free, a second condition barely helps**: `jll` stays at 0.81 to 0.91 of its prior width, against 0.81 to 0.97 with one condition.
+- **The thresholds themselves are not identified.** The accuracy threshold stays at 0.88 to 1.00 of its prior width. The speed threshold reaches 0.68 to 0.80, part of which comes from knowing that it is the lower of the two.
+- **Even large threshold differences help little.** With six coherences and free thresholds, by the difference between the two thresholds:
+
+| Trials | Under 1 Hz | 1 to 2 | 2 to 4 | 4 to 6 | 6 to 12 Hz |
+|---|---|---|---|---|---|
+| 250 | 0.87 | 0.86 | 0.87 | 0.85 | 0.75 |
+| 1,000 | 0.86 | 0.85 | 0.84 | 0.80 | 0.73 |
+| 2,000 | 0.86 | 0.85 | 0.84 | 0.81 | 0.73 |
+
+- **Calibration.** Coverage of 50% intervals is 47% to 57% and of 90% intervals 88% to 94%, over all parameters and fits.
+
+### Are the estimators the limit?
+
+**Script and output:** `estimator_checks.py`, `results/design/estimator_checks.csv`. A calibrated estimator can still be wider than the true posterior. For six coherences and 2,000 trials, each estimator was retrained with fewer simulations and, with all of them, under three seeds:
+
+| Design | `jll` width, 5,000 simulations | 10,000 | About 21,000 (three seeds) | Log posterior at the true value, 5,000 | 10,000 | About 21,000 |
+|---|---|---|---|---|---|---|
+| One condition, threshold known (15 Hz) | 0.94 | 0.94 | 0.96, 0.94, 0.90 | 8.5 | 9.2 | 9.7, 10.0, 9.7 |
+| Two conditions, thresholds free | 0.78 | 0.82 | 0.87, 0.84, 0.86 | 5.6 | 7.7 | 7.8, 7.8, 8.2 |
+| Two conditions, thresholds known (random) | 0.79 | 0.69 | 0.32, 0.40, 0.55 | 8.4 | 10.0 | 11.4, 10.8, 10.6 |
+
+- **The two negative results are stable**: with one known threshold, and with two free thresholds, the width of `jll` does not shrink with more simulations and varies little between seeds.
+- **The estimator for two known, random thresholds has not converged**: its width still falls steeply with the number of simulations and differs widely between seeds. Its rows in the tables above are therefore upper bounds. The study with thresholds fixed at 15 and 10 Hz, which poses an easier estimation problem, is the reliable figure for known thresholds (0.26 at 2,000 trials and six coherences).
+
+### Interpretation with the reduced model
+
+In the reduced model each condition is described by two numbers, the growth rate λ and the gain k = g/θ_u, plus the non-decision time. λ and g depend on `jll`, `jlr` and `beta`; the threshold enters only through θ_u. Counting unknowns against these numbers matches every result above:
+
+| Design | Unknowns | Numbers the data determine | Left undetermined |
+|---|---|---|---|
+| One condition, threshold known | `jll`, `jlr`, `beta`, `ndt` | λ, k, `ndt` | One direction: the ridge |
+| One condition, `jlr` and `ndt` also known | `jll`, `beta` | λ, k | None |
+| Two conditions, thresholds known | `jll`, `jlr`, `beta`, `ndt` | λ, k₁, k₂, `ndt` | None |
+| Two conditions, thresholds free | the same and two thresholds | λ, k₁, k₂, `ndt` | Two directions |
+
+Coherence is a known input that scales the stimulus term, so in the reduced model it adds no number; the small gain from high coherence comes from effects outside it. This counting is an interpretation: it was not tested separately.
 
 ## Limitations
 
@@ -309,9 +385,10 @@ The prior SD of `jll` is 0.014. With one threshold the posterior runs along the 
 - **The power figures are extrapolations** from a single χ² value per point.
 - **The recovery experiment uses a single coherence (15%)**, at which accuracy is at ceiling for a fifth of the prior.
 - **Modelling choices not varied here**: the starting state (resting state, no trial-to-trial variability), the threshold on the gating variable, and the noise amplitude.
-- **The two-threshold design is idealised.** Both thresholds are assumed known and every other parameter is shared between conditions. A real speed–accuracy manipulation has unknown thresholds, which would have to be inferred.
+- **The speed–accuracy manipulation is modelled as a change of threshold only**, with every other parameter shared between conditions. Other mechanisms, such as a change of background input, were not tested.
 - **Posteriors use 14 summary features per condition.** Features that use more of the RT distributions could identify more.
-- **Each design was fitted once.** Values from repeated fits would differ by a few hundredths: the `jll` width for all six coherences is 0.90 at 1,000 trials and 0.95 at 2,000.
+- **Each design was fitted once.** Repeated fits differ by about 0.015 (SD), and by more for the estimator with two known random thresholds.
+- **A calibrated estimator bounds the posterior width from above.** The convergence check covers three designs; the others were not checked.
 - **The conditional posteriors are slices of an estimated four-dimensional density**, which is less reliable than its marginals.
 
 ## What changed from the earlier results

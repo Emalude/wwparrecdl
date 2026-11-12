@@ -5,8 +5,9 @@ decision thresholds) a neural posterior estimator is trained on the simulation b
 (design_bank.py, which must be run first for both thresholds). On 1,000 held-out
 parameter sets it reports, for each parameter:
 
-* the posterior standard deviation relative to the prior's;
-* for jll and beta, the same when jlr and ndt are known (the conditional posterior);
+* the posterior interquartile range relative to the prior's (and the same for the SD);
+* for jll and beta, the interquartile range when jlr and ndt are known (the conditional
+  posterior);
 * R^2 between posterior mean and true value;
 * the coverage of central 50% and 90% posterior intervals (calibration);
 
@@ -39,7 +40,7 @@ N_TEST = 1000
 N_POSTERIOR_SAMPLES = 1000
 MAX_EPOCHS = 400
 N_CONDITIONAL = 200  # test sets used for the conditional posterior
-GRID = 60  # points per axis of the (jll, beta) grid on which it is evaluated
+GRID = 100  # points per axis of the (jll, beta) grid on which it is evaluated
 ANCHOR = np.array([c.REFERENCE_JLL, c.REFERENCE_JLR, 300.0, c.REFERENCE_BETA])
 
 #: Coherence sets, as percentages.
@@ -91,79 +92,42 @@ def anchor_observation(bank):
 def fit_design(job):
     """Train the estimator for one design and evaluate it; returns (metric rows, anchor samples)."""
     import torch
-    from sbi.inference import NPE
-    from sbi.neural_nets import posterior_nn
+
+    from wwparrecdl.inference import conditional_iqr, fit_posterior, posterior_correlation, posterior_metrics
 
     coherence_set, n_trials, thresholds, theta, x, x_anchor, seed = job
     torch.set_num_threads(1)
-    torch.manual_seed(seed)
     start = time.time()
-
-    # Standardise the inputs with training statistics and drop constant columns
-    # (for example accuracy at a coherence where every parameter set is at ceiling).
-    mean, sd = x[N_TEST:].mean(0), x[N_TEST:].std(0)
-    keep = sd > 1e-8
-    scale = lambda values: torch.tensor((values[:, keep] - mean[keep]) / sd[keep], dtype=torch.float32)  # noqa: E731
-    x_test, x_train, x_obs = scale(x[:N_TEST]), scale(x[N_TEST:]), scale(x_anchor)
-
-    # The density is estimated for u = logit((theta - low) / (high - low)), so that every
-    # posterior sample lies inside the prior box.
     low = np.array([c.PRIORS[name][0] for name in c.PARAMETER_NAMES])
-    width = np.array([c.PRIORS[name][1] for name in c.PARAMETER_NAMES]) - low
-    unit = np.clip((theta - low) / width, 1e-6, 1 - 1e-6)
-    u = torch.tensor(np.log(unit / (1 - unit)), dtype=torch.float32)
-    to_theta = lambda values: low + width / (1 + np.exp(-values.numpy().astype(float)))  # noqa: E731
-
-    network = posterior_nn(model="nsf", hidden_features=64, num_transforms=5, z_score_x="none")
-    inference = NPE(density_estimator=network, show_progress_bars=False)
-    estimator = inference.append_simulations(u[N_TEST:], x_train).train(
-        training_batch_size=256, stop_after_epochs=20, max_num_epochs=MAX_EPOCHS)
-
-    with torch.no_grad():
-        log_prob_u = estimator.log_prob(u[:N_TEST].unsqueeze(0), condition=x_test)[0].numpy().astype(float)
-        samples = to_theta(estimator.sample((N_POSTERIOR_SAMPLES,), condition=x_test))
-        anchor_samples = to_theta(estimator.sample((4000,), condition=x_obs))[:, 0, :]
-    # Change of variables from u to theta: du/dtheta = 1 / (width * p * (1 - p))
-    log_prob = float((log_prob_u - np.log(width * unit[:N_TEST] * (1 - unit[:N_TEST])).sum(1)).mean())
-    truth = theta[:N_TEST]
+    high = np.array([c.PRIORS[name][1] for name in c.PARAMETER_NAMES])
     jll, beta = c.PARAMETER_NAMES.index("jll"), c.PARAMETER_NAMES.index("beta")
+    truth, x_test = theta[:N_TEST], x[:N_TEST]
+    prior_iqr = np.subtract(*np.quantile(theta, [0.75, 0.25], axis=0))
 
-    # Conditional posterior of (jll, beta) with jlr and ndt at their true values, on a grid.
-    axis = (np.arange(GRID) + 0.5) / GRID
-    p_jll, p_beta = (values.ravel() for values in np.meshgrid(axis, axis, indexing="ij"))
-    grid_unit = np.repeat(unit[None, :N_CONDITIONAL], GRID * GRID, axis=0)
-    grid_unit[:, :, jll], grid_unit[:, :, beta] = p_jll[:, None], p_beta[:, None]
-    with torch.no_grad():
-        grid_log_prob = estimator.log_prob(torch.tensor(np.log(grid_unit / (1 - grid_unit)), dtype=torch.float32),
-                                           condition=x_test[:N_CONDITIONAL]).numpy().astype(float)
-    grid_log_prob -= np.log(p_jll * (1 - p_jll) * p_beta * (1 - p_beta))[:, None]
-    weights = np.exp(grid_log_prob - grid_log_prob.max(0))
-    weights /= weights.sum(0)
-    conditional_sd = {}
-    for index, position in ((jll, p_jll), (beta, p_beta)):
-        mean = (weights * position[:, None]).sum(0)
-        conditional_sd[index] = width[index] * np.sqrt((weights * (position[:, None] - mean) ** 2).sum(0))
-    post_mean, post_sd = samples.mean(0), samples.std(0)
-    prior_sd = theta.std(0)
-    ranks = (samples < truth[None]).mean(0)  # posterior CDF at the true value
-    centred = samples - post_mean[None]
-    correlation = (centred[:, :, jll] * centred[:, :, beta]).mean(0) / (post_sd[:, jll] * post_sd[:, beta])
+    posterior = fit_posterior(theta[N_TEST:], x[N_TEST:], low, high, seed=seed, max_epochs=MAX_EPOCHS)
+    log_prob = float(posterior.log_prob(truth, x_test).mean())
+    samples = posterior.sample(x_test, N_POSTERIOR_SAMPLES)
+    anchor_samples = posterior.sample(x_anchor, 4000)[:, 0, :]
+    metrics = posterior_metrics(samples, truth, theta)
+    # Conditional posterior of (jll, beta) with jlr and ndt at their true values
+    given_others = dict(zip((jll, beta), conditional_iqr(posterior, truth[:N_CONDITIONAL], x_test[:N_CONDITIONAL],
+                                                         jll, beta, GRID)))
 
     base = dict(coherence_set=coherence_set, n_coherences=len(COHERENCE_SETS[coherence_set]), n_trials=n_trials,
                 thresholds="+".join(f"{t:g}" for t in thresholds),
                 total_trials=n_trials * len(COHERENCE_SETS[coherence_set]) * len(thresholds),
-                n_inputs=int(keep.sum()), n_train=len(theta) - N_TEST, epochs=inference.summary["epochs_trained"][-1],
-                log_posterior_at_truth=log_prob, jll_beta_correlation=float(np.median(correlation)),
+                n_inputs=posterior.n_inputs, n_train=len(theta) - N_TEST, epochs=posterior.epochs,
+                log_posterior_at_truth=log_prob,
+                jll_beta_correlation=float(np.median(posterior_correlation(samples, jll, beta))),
                 minutes=(time.time() - start) / 60)
     rows = []
     for k, name in enumerate(c.PARAMETER_NAMES):
-        rows.append(dict(base, parameter=name,
-                         sd_ratio=float(np.median(post_sd[:, k]) / prior_sd[k]),
-                         sd_ratio_given_others=(float(np.median(conditional_sd[k]) / prior_sd[k])
-                                                if k in conditional_sd else np.nan),
-                         r2=float(np.corrcoef(post_mean[:, k], truth[:, k])[0, 1] ** 2),
-                         coverage_50=float(((ranks[:, k] > 0.25) & (ranks[:, k] < 0.75)).mean()),
-                         coverage_90=float(((ranks[:, k] > 0.05) & (ranks[:, k] < 0.95)).mean())))
+        rows.append(dict(base, parameter=name, iqr_ratio=float(metrics["iqr_ratio"][k]),
+                         sd_ratio=float(metrics["sd_ratio"][k]),
+                         iqr_ratio_given_others=(float(np.median(given_others[k]) / prior_iqr[k])
+                                                 if k in given_others else np.nan),
+                         r2=float(metrics["r2"][k]), coverage_50=float(metrics["coverage_50"][k]),
+                         coverage_90=float(metrics["coverage_90"][k])))
     return rows, anchor_samples
 
 
@@ -206,17 +170,17 @@ def make_figure(df, anchors, bank, path):
                                  (axes[0, 1], "beta", "(b) Posterior width of β")):
         for name in COHERENCE_SETS:
             sub = single[(single["coherence_set"] == name) & (single["parameter"] == parameter)].sort_values("n_trials")
-            ax.plot(sub["n_trials"], sub["sd_ratio"], color=colors[name], marker=markers[name], label=name)
+            ax.plot(sub["n_trials"], sub["iqr_ratio"], color=colors[name], marker=markers[name], label=name)
         for name in TWO_THRESHOLD_SETS:
             sub = df[(df["thresholds"] == "15+10") & (df["coherence_set"] == name)
                      & (df["parameter"] == parameter)].sort_values("n_trials")
-            ax.plot(sub["n_trials"], sub["sd_ratio"], color=colors[name], marker=markers[name], linestyle=":",
+            ax.plot(sub["n_trials"], sub["iqr_ratio"], color=colors[name], marker=markers[name], linestyle=":",
                     markerfacecolor="none", label=f"{name}, two thresholds")
         ax.set_xscale("log")
         ax.set_xticks(bank["trial_counts"], [str(n) for n in bank["trial_counts"]])
         ax.minorticks_off()
         ax.set_ylim(0, 1.05)
-        ax.set(title=title, xlabel="Trials per coherence", ylabel="Posterior SD / prior SD")
+        ax.set(title=title, xlabel="Trials per coherence", ylabel="Posterior IQR / prior IQR")
     axes[0, 1].legend(frameon=False, fontsize=8, title="Coherences (%)", title_fontsize=8, ncol=2,
                       loc="lower left")
 
@@ -286,7 +250,7 @@ def main():
             rows += design_rows
             anchors[design] = anchor_samples
             print(f"{design[0]:>12s}  n={design[1]:4d}  thresholds {design_rows[0]['thresholds']:>5s}  "
-                  f"jll sd ratio {design_rows[0]['sd_ratio']:.2f}  ({design_rows[0]['minutes']:.1f} min)", flush=True)
+                  f"jll width {design_rows[0]['iqr_ratio']:.2f}  ({design_rows[0]['minutes']:.1f} min)", flush=True)
 
     df = pd.DataFrame(rows)
     df.to_csv(OUT / "posterior_design.csv", index=False, float_format="%.4f")
@@ -297,8 +261,9 @@ def main():
     pd.set_option("display.width", 220, "display.max_rows", 300)
     for parameter in ("jll", "beta"):
         sub = df[df["parameter"] == parameter]
-        for column, label in (("sd_ratio", ""), ("sd_ratio_given_others", ", with jlr and ndt known")):
-            print(f"\nPosterior SD / prior SD of {parameter}{label}")
+        for column, label in (("iqr_ratio", ""), ("iqr_ratio_given_others", ", with jlr and ndt known"),
+                              ("sd_ratio", " (SD instead of IQR)")):
+            print(f"\nPosterior IQR / prior IQR of {parameter}{label}")
             print(sub.pivot(index=["thresholds", "coherence_set"], columns="n_trials", values=column)
                   .to_string(float_format=lambda v: f"{v:.2f}"))
     print("\nMedian posterior correlation between jll and beta")
