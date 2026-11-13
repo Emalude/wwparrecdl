@@ -12,24 +12,27 @@ Settings unless stated: `I0` = 0.3255 nA, `jlr` = 0.0497, `ndt` = 0, 1 ms step, 
 2. **Part of the freedom is absorbed by `jlr` and `ndt`.** If those two are known, six coherences with 2,000 trials each narrow `jll` to 0.24 of its prior width, against 0.51 for one coherence. More coherences and more trials both help; high coherences alone help least.
 3. **A second threshold breaks the degeneracy only if both thresholds are known.** With trials at 15 and 10 Hz and the thresholds known, `jll` narrows to 0.26 with six coherences and 2,000 trials per condition, and 250 trials at one coherence under each threshold (500 trials) already give 0.67.
 4. **With unknown thresholds, a speed–accuracy manipulation does not identify `jll`.** When each condition's threshold has to be inferred, `jll` stays at 0.81 to 0.91 of its prior width, and the thresholds themselves are hardly identified. Even threshold differences of 6 Hz or more leave it at 0.73.
-5. **These posteriors are calibrated, and the negative results do not depend on the estimator's training budget.** Central 50% and 90% intervals cover the true value in 47–57% and 88–94% of test cases, and the widths in points 1 and 4 do not shrink with more simulations.
+5. **Firing rates identify `jll`.** Adding four trial-averaged rates per coherence, measured as spike counts, narrows `jll` from 0.93 of its prior width to 0.17 with one neuron recorded per population and 0.08 with ten (six coherences, 2,000 trials). One coherence, 125 trials and ten neurons already give 0.45.
+6. **This survives an unknown gain between model and recorded rates, if early rates and rates at the decision are both measured** (0.19 to 0.24 with ten neurons). Either kind alone fails with an unknown gain; their ratios are what matters.
+7. **With rates, the threshold need not be known**: the rate at the decision pins it, and `jll` narrows to 0.18. With both gain and threshold unknown, `jll` only narrows to 0.49.
+8. **These posteriors are calibrated, and the negative results do not depend on the estimator's training budget.** Central 50% and 90% intervals cover the true value at close to the nominal rates in every study, and the widths in points 1 and 4 do not shrink with more simulations. The widths with firing rates are still shrinking, so they are upper bounds.
 
 **Why**
 
-6. **Noise explains the tilt of the ridge.** The iso-λ curve of the noise-averaged model predicts the simulated ridge at 15 Hz to within 0.0002 in `beta`; the noiseless curve is off by up to 0.0025.
-7. **A two-number reduced model predicts the ridge at both thresholds** to within 0.0005, and predicts accuracy within 0.05 and mean decision time within 6% at the anchor.
-8. **It also explains why high coherence helps a little.** The model's gain changes by a third along the ridge, and low- and high-coherence decisions depend on it differently. The predicted RT differences have the right sign and coherence-dependence, but are 1.3 to 5.5 times too large at 51.2% coherence.
+9. **Noise explains the tilt of the ridge.** The iso-λ curve of the noise-averaged model predicts the simulated ridge at 15 Hz to within 0.0002 in `beta`; the noiseless curve is off by up to 0.0025.
+10. **A two-number reduced model predicts the ridge at both thresholds** to within 0.0005, and predicts accuracy within 0.05 and mean decision time within 6% at the anchor.
+11. **It also explains why high coherence helps a little.** The model's gain changes by a third along the ridge, and low- and high-coherence decisions depend on it differently. The predicted RT differences have the right sign and coherence-dependence, but are 1.3 to 5.5 times too large at 51.2% coherence.
 
-9. **It accounts for what each design identifies.** Each condition yields two numbers (a growth rate and a gain) plus the non-decision time. Counting these against the unknowns gives one undetermined direction with a single known threshold, none with two known thresholds, and two with two unknown thresholds, as observed.
+12. **It accounts for what each design identifies.** Each condition yields two numbers (a growth rate and a gain) plus the non-decision time. Counting these against the unknowns gives one undetermined direction with a single known threshold, none with two known thresholds, and two with two unknown thresholds, as observed.
 
 **Direct tests of the ridge**
 
-10. **Points on the noiseless iso-λ ridge do not behave alike.** Between its ends, accuracy differs by up to 3.1 points and RT by up to 18% (14% at 10 Hz). A shift of 0.01 in `beta` off the ridge changes RT by 36% or more.
-11. **A ridge calibrated on behaviour is degenerate up to 12.8% coherence** (with `jlr` and `ndt` fixed): choice and RT distributions are statistically indistinguishable with 10,000 trials per coherence.
-12. **High coherence separates the points.** At 51.2% coherence, RT on the calibrated ridge differs from the anchor by up to 1.9% at 15 Hz and 5.6% at 10 Hz. Detecting it needs about 2,200 to 5,600 trials per coherence at 15 Hz and 300 to 830 at 10 Hz.
-13. **Firing rates separate the points.** The winner's attractor rate at 15% coherence goes from 24 to 36 Hz along the ridge. Its rate at the decision changes much less, from 20.2 to 22.2 Hz.
-14. **The regression network recovers `jll` poorly because of the trade-off with `beta`.** With all four parameters free, R² is 0.28 for `jll` and 0.79 for `beta`. Fixing `beta` raises `jll` to 0.90; fixing `jll` raises `beta` to 0.95.
-15. **The results do not depend on the integration step.**
+13. **Points on the noiseless iso-λ ridge do not behave alike.** Between its ends, accuracy differs by up to 3.1 points and RT by up to 18% (14% at 10 Hz). A shift of 0.01 in `beta` off the ridge changes RT by 36% or more.
+14. **A ridge calibrated on behaviour is degenerate up to 12.8% coherence** (with `jlr` and `ndt` fixed): choice and RT distributions are statistically indistinguishable with 10,000 trials per coherence.
+15. **High coherence separates the points.** At 51.2% coherence, RT on the calibrated ridge differs from the anchor by up to 1.9% at 15 Hz and 5.6% at 10 Hz. Detecting it needs about 2,200 to 5,600 trials per coherence at 15 Hz and 300 to 830 at 10 Hz.
+16. **Firing rates separate the points.** The winner's attractor rate at 15% coherence goes from 24 to 36 Hz along the ridge. Its rate at the decision changes much less, from 20.2 to 22.2 Hz.
+17. **The regression network recovers `jll` poorly because of the trade-off with `beta`.** With all four parameters free, R² is 0.28 for `jll` and 0.79 for `beta`. Fixing `beta` raises `jll` to 0.90; fixing `jll` raises `beta` to 0.95.
+18. **The results do not depend on the integration step.**
 
 ## Time-step convergence
 
@@ -379,6 +382,117 @@ In the reduced model each condition is described by two numbers, the growth rate
 
 Coherence is a known input that scales the stimulus term, so in the reduced model it adds no number; the small gain from high coherence comes from effects outside it. This counting is an interpretation: it was not tested separately.
 
+## Firing rates
+
+**Script and outputs:** `neural_design.py`; `results/design/neural_design.csv`, `neural_anchor.npz`, `results/neural_design.png`.
+
+**Neural data:** four trial-averaged firing rates per coherence are added to the behavioural features: the rate of each population over the first 100 ms after stimulus onset ("early"), and the rates of the winning and losing populations at the decision.
+
+**Measurement:** each rate is measured from spike counts. Every recorded neuron fires as a Poisson process at the rate of its population, and spikes are counted in a 100 ms window (early rates) or a 50 ms window (rates at the decision) in every trial. The noise therefore depends on the number of trials and on the number of neurons recorded per population (1, 10 or 100).
+
+**Unknown gain:** to test whether absolute rates are needed, each data set's rates are multiplied by a factor drawn between 0.5 and 2 (uniform in its logarithm) that the estimator is not told.
+
+**Banks:** two new banks of 50,000 parameter sets with firing rates, one with the threshold at 15 Hz (22,478 valid sets) and one with a threshold drawn from 8 to 20 Hz for each set (22,512 valid sets), at 125, 500 and 2,000 trials per coherence. Inference and width measure are as in the previous sections.
+
+### Posterior width of `jll`, threshold known
+
+| Coherences (%) | Data | Neurons per population | 125 trials | 500 | 2,000 |
+|---|---|---|---|---|---|
+| 12.8 | Behaviour only | – | 0.96 | 0.97 | 0.96 |
+| 12.8 | Behaviour and rates, gain known | 1 | 0.71 | 0.52 | 0.35 |
+| 12.8 | Behaviour and rates, gain known | 10 | 0.45 | 0.26 | 0.17 |
+| 12.8 | Behaviour and rates, gain known | 100 | 0.28 | 0.16 | 0.13 |
+| 12.8 | Behaviour and rates, gain unknown | 1 | 0.70 | 0.51 | 0.35 |
+| 12.8 | Behaviour and rates, gain unknown | 10 | 0.46 | 0.29 | 0.17 |
+| 12.8 | Behaviour and rates, gain unknown | 100 | 0.32 | 0.18 | 0.13 |
+| All six | Behaviour only | – | 0.96 | 0.87 | 0.93 |
+| All six | Behaviour and rates, gain known | 1 | 0.44 | 0.27 | 0.17 |
+| All six | Behaviour and rates, gain known | 10 | 0.21 | 0.14 | 0.08 |
+| All six | Behaviour and rates, gain known | 100 | 0.12 | 0.09 | 0.07 |
+| All six | Behaviour and rates, gain unknown | 1 | 0.46 | 0.32 | 0.23 |
+| All six | Behaviour and rates, gain unknown | 10 | 0.22 | 0.19 | 0.24 |
+| All six | Behaviour and rates, gain unknown | 100 | 0.17 | 0.12 | 0.10 |
+
+- **Firing rates identify `jll`.** With six coherences and 2,000 trials, the width falls from 0.93 with behaviour alone to 0.17 with one neuron per population and 0.08 with ten.
+- **Little data is needed.** One coherence, 125 trials and ten neurons give 0.45, less than any behavioural design with a single threshold.
+- **An unknown gain does not undo the benefit.** With ten neurons and six coherences the width is 0.19 to 0.24, against 0.08 to 0.21 with the gain known.
+
+### Which rates matter
+
+Ten neurons per population, threshold known:
+
+| Coherences (%) | Rates used | Gain known: 125 trials | 500 | 2,000 | Gain unknown: 125 trials | 500 | 2,000 |
+|---|---|---|---|---|---|---|---|
+| 12.8 | Early rates only | 0.66 | 0.54 | 0.44 | 0.89 | 0.89 | 0.87 |
+| 12.8 | Rates at decision only | 0.62 | 0.42 | 0.23 | 0.88 | 0.79 | 0.65 |
+| 12.8 | Both | 0.45 | 0.26 | 0.17 | 0.46 | 0.29 | 0.17 |
+| All six | Early rates only | 0.58 | 0.49 | 0.36 | 0.87 | 0.87 | 0.84 |
+| All six | Rates at decision only | 0.35 | 0.19 | 0.12 | 0.81 | 0.76 | 0.56 |
+| All six | Both | 0.21 | 0.14 | 0.08 | 0.22 | 0.19 | 0.24 |
+
+- **With a known gain, the rates at the decision carry most of the information**, and the early rates add to it.
+- **With an unknown gain, neither kind of rate is enough alone**: early rates leave `jll` at 0.84 and rates at the decision at 0.56 (six coherences, 2,000 trials). Together they give 0.24, because their ratios do not depend on the gain.
+
+### Threshold unknown
+
+Ten neurons per population; the threshold is inferred with the other parameters.
+
+Posterior width of `jll`:
+
+| Coherences (%) | Data | 125 trials | 500 | 2,000 |
+|---|---|---|---|---|
+| 12.8 | Behaviour only | 0.96 | 0.99 | 0.95 |
+| 12.8 | Behaviour and rates, gain known | 0.46 | 0.30 | 0.36 |
+| 12.8 | Behaviour and rates, gain unknown | 0.68 | 0.60 | 0.59 |
+| All six | Behaviour only | 0.94 | 0.87 | 0.84 |
+| All six | Behaviour and rates, gain known | 0.25 | 0.19 | 0.18 |
+| All six | Behaviour and rates, gain unknown | 0.57 | 0.54 | 0.49 |
+
+Posterior width of the threshold:
+
+| Coherences (%) | Data | 125 trials | 500 | 2,000 |
+|---|---|---|---|---|
+| 12.8 | Behaviour only | 0.93 | 0.94 | 0.93 |
+| 12.8 | Behaviour and rates, gain known | 0.12 | 0.07 | 0.05 |
+| 12.8 | Behaviour and rates, gain unknown | 0.52 | 0.47 | 0.46 |
+| All six | Behaviour only | 0.93 | 0.74 | 0.73 |
+| All six | Behaviour and rates, gain known | 0.06 | 0.03 | 0.02 |
+| All six | Behaviour and rates, gain unknown | 0.46 | 0.46 | 0.43 |
+
+- **With a known gain, firing rates make it unnecessary to know the threshold**: the rate at the decision pins the threshold, and `jll` narrows to 0.18.
+- **With both the gain and the threshold unknown, the rates still help but much less**: `jll` narrows to 0.49.
+
+### Posterior at the anchor
+
+Six coherences, 2,000 trials, threshold known (the anchor experiment has a gain of 1):
+
+| Data | `jll` median (quartiles) | `beta` median (quartiles) |
+|---|---|---|
+| Behaviour only | 0.2754 (0.2637 to 0.2872) | 0.9913 (0.9840 to 0.9994) |
+| With rates, 1 neuron, gain known | 0.2596 (0.2573 to 0.2616) | 1.0019 (0.9999 to 1.0043) |
+| With rates, 10 neurons, gain known | 0.2613 (0.2604 to 0.2621) | 0.9996 (0.9988 to 1.0004) |
+| With rates, 10 neurons, gain unknown | 0.2632 (0.2611 to 0.2650) | 0.9975 (0.9957 to 0.9996) |
+
+The true values are 0.2609 and 1. With rates, the posterior shrinks to a short segment of the ridge around the true value (panel d of the figure).
+
+### Checks
+
+- **Calibration.** Over the 84 fits, central 50% intervals cover the true value in 45% to 58% of test sets and central 90% intervals in 87% to 95%.
+- **Convergence.** Width of `jll` for six coherences, 2,000 trials and ten neurons, against the number of training simulations:
+
+| Design | 5,000 simulations | 10,000 | About 21,500 (three seeds) |
+|---|---|---|---|
+| Threshold known, gain known | 0.25 | 0.12 | 0.08, 0.10, 0.10 |
+| Threshold known, gain unknown | 0.51 | 0.35 | 0.24, 0.36, 0.20 |
+| Threshold free, gain known | 0.65 | 0.16 | 0.18, 0.09, 0.10 |
+| Threshold free, gain unknown | 0.59 | 0.57 | 0.49, 0.54, 0.44 |
+
+The estimators with rates are still improving with more simulations, and those with an unknown gain vary between seeds. The widths in this section are therefore upper bounds: the true posteriors are at least this narrow.
+
+### Interpretation
+
+In the reduced model, behaviour determines only a growth rate and a gain per condition. A firing rate measures the state of the network directly: the early rate reflects the symmetric state, and the rate at the decision reflects the threshold. Each adds a number that behaviour does not provide, which is why rates remove the undetermined direction, and why the rate at the decision can stand in for knowledge of the threshold. This is an interpretation: it was not tested separately.
+
 ## Limitations
 
 - **One summary statistic at one coherence defines the calibrated ridge.** The agreement of the RT and accuracy calibrations and the validation across coherences check how far it generalises.
@@ -388,7 +502,9 @@ Coherence is a known input that scales the stimulus term, so in the reduced mode
 - **The speed–accuracy manipulation is modelled as a change of threshold only**, with every other parameter shared between conditions. Other mechanisms, such as a change of background input, were not tested.
 - **Posteriors use 14 summary features per condition.** Features that use more of the RT distributions could identify more.
 - **Each design was fitted once.** Repeated fits differ by about 0.015 (SD), and by more for the estimator with two known random thresholds.
-- **A calibrated estimator bounds the posterior width from above.** The convergence check covers three designs; the others were not checked.
+- **A calibrated estimator bounds the posterior width from above.** The convergence checks cover seven designs; the others were not checked.
+- **The neural measurement model is simple.** Every recorded neuron fires at its population's rate with Poisson noise. Differences between neurons, correlated variability, and the choice of which neurons belong to which population are not modelled, beyond a single unknown gain.
+- **Firing rates are summarised by four numbers per coherence.** Time courses of the rates were not used.
 - **The conditional posteriors are slices of an estimated four-dimensional density**, which is less reliable than its marginals.
 
 ## What changed from the earlier results
