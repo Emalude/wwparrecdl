@@ -104,3 +104,18 @@ def test_simulate_design_features_per_sample_settings():
     assert features[0, 0, 0, mean_rt] < features[1, 0, 0, mean_rt]  # lower threshold: faster
     with pytest.raises(ValueError):
         ds.simulate_design_features(params, [0.128], [300], seeds=seeds(), threshold=np.array([10.0, 12.0, 14.0]))
+
+
+def test_simulate_design_features_with_rates():
+    params = np.array([[0.2609, 0.0497, 200.0, 1.0], [0.28, 0.05, 300.0, 0.985]])
+    seeds = lambda: np.random.SeedSequence(6).spawn(2)  # noqa: E731
+    plain = ds.simulate_design_features(params, [0.0, 0.256], [100, 400], seeds=seeds())
+    features, rates = ds.simulate_design_features(params, [0.0, 0.256], [100, 400], seeds=seeds(), with_rates=True)
+    npt.assert_array_equal(features, plain)  # recording rates does not change the trials
+    assert rates.shape == (2, 2, 2, 4) and (rates > 0).all()
+    early1, early2, winner, loser = (rates[..., k] for k in range(4))
+    assert (winner > 15).all() and (winner > 3 * loser).all()
+    assert (early1[:, 1] > early2[:, 1]).all()  # the favoured population is driven harder at 25.6% coherence
+    child = np.random.SeedSequence(6).spawn(2)[0].spawn(2)[1]
+    _, choices, trial_rates = simulate_trials(0.2609, 0.0497, 1.0, 0.256, 400, ndt=200.0, seed=child, record_rates=True)
+    assert rates[0, 1, 1, 2] == pytest.approx(np.nanmean(trial_rates["winner_at_decision"]), rel=1e-6)

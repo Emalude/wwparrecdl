@@ -22,6 +22,10 @@ FEATURE_NAMES = (
 )
 
 
+#: Trial-averaged firing rates (Hz) computed by :func:`rate_features`.
+RATE_FEATURE_NAMES = ("early_rate_pop1", "early_rate_pop2", "winner_rate_at_decision", "loser_rate_at_decision")
+
+
 def accuracy(choices):
     """Fraction of correct choices among decided trials (NaN if there are none).
 
@@ -79,3 +83,32 @@ def dataset_features(times, choices):
     if times.shape != choices.shape or times.ndim != 2:
         raise ValueError("times and choices must be 2-D arrays of the same shape")
     return np.stack([summary_features(t, c) for t, c in zip(times, choices)])
+
+
+def rate_features(rates, choices):
+    """Trial-averaged firing rates of one set of trials.
+
+    Parameters
+    ----------
+    rates : dict of ndarray
+        Per-trial rates returned by ``simulate_trials(record_rates=True)``.
+    choices : array_like of int, shape (n_trials,)
+        1 correct, 0 error, -1 no decision.
+
+    Returns
+    -------
+    ndarray of float, shape (4,)
+        Ordered as :data:`RATE_FEATURE_NAMES`: the mean rate of each population over the
+        first 100 ms after stimulus onset, averaged over all trials, and the rates of the
+        winning and losing populations at the decision, averaged over decided trials.
+        Rates that cannot be computed are :data:`MISSING`.
+    """
+    decided = np.asarray(choices) != -1
+
+    def mean(values, mask=None):
+        values = np.asarray(values)[mask] if mask is not None else np.asarray(values)
+        values = values[np.isfinite(values)]
+        return values.mean() if len(values) else MISSING
+
+    return np.array([mean(rates["pop1_mean_first_100ms"]), mean(rates["pop2_mean_first_100ms"]),
+                     mean(rates["winner_at_decision"], decided), mean(rates["loser_at_decision"], decided)])

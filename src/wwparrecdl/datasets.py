@@ -10,7 +10,7 @@ import numpy as np
 
 from . import constants as c
 from ._simulator import simulate_trials
-from .features import FEATURE_NAMES, summary_features
+from .features import FEATURE_NAMES, RATE_FEATURE_NAMES, rate_features, summary_features
 
 
 def sample_prior(n_samples, rng, fixed=None):
@@ -85,7 +85,8 @@ def simulate_features(parameters, n_trials, coherence, *, seeds, workers=1, **se
     return np.array(rows).reshape(len(jobs), len(FEATURE_NAMES))
 
 
-def simulate_design_features(parameters, coherences, trial_counts, *, seeds, workers=1, **settings):
+def simulate_design_features(parameters, coherences, trial_counts, *, seeds, workers=1, with_rates=False,
+                             **settings):
     """Summary features of each parameter set under a grid of experimental designs.
 
     For every parameter set and coherence, ``max(trial_counts)`` trials are simulated once
@@ -105,11 +106,15 @@ def simulate_design_features(parameters, coherences, trial_counts, *, seeds, wor
     workers, **settings
         As in :func:`simulate_features`. In addition, a setting may be an array with one
         value per parameter set, for example ``threshold=thresholds``.
+    with_rates : bool
+        Also return trial-averaged firing rates. The simulated trials are the same.
 
     Returns
     -------
-    ndarray of float32, shape (n_samples, len(coherences), len(trial_counts), 14)
+    features : ndarray of float32, shape (n_samples, len(coherences), len(trial_counts), 14)
         Features ordered as ``features.FEATURE_NAMES``.
+    rates : ndarray of float32, shape (n_samples, len(coherences), len(trial_counts), 4)
+        Only if ``with_rates``: rates ordered as ``features.RATE_FEATURE_NAMES``.
     """
     parameters = np.asarray(parameters, dtype=float)
     if parameters.ndim != 2 or parameters.shape[1] != len(c.PARAMETER_NAMES):
@@ -123,15 +128,21 @@ def simulate_design_features(parameters, coherences, trial_counts, *, seeds, wor
     for key, value in per_sample.items():
         if len(value) != len(parameters):
             raise ValueError(f"{key} must be a scalar or have one value per parameter set")
+    n_columns = len(FEATURE_NAMES) + (len(RATE_FEATURE_NAMES) if with_rates else 0)
 
     def one_sample(job):
         index, (jll, jlr, ndt, beta), seed = job
         own = {key: float(value[index]) for key, value in per_sample.items()}
-        out = np.empty((len(coherences), len(trial_counts), len(FEATURE_NAMES)), dtype=np.float32)
+        out = np.empty((len(coherences), len(trial_counts), n_columns), dtype=np.float32)
         for i, (coherence, child) in enumerate(zip(coherences, seed.spawn(len(coherences)))):
-            times, choices = simulate_trials(jll, jlr, beta, coherence, n_max, ndt=ndt, seed=child, **shared, **own)
+            result = simulate_trials(jll, jlr, beta, coherence, n_max, ndt=ndt, seed=child, record_rates=with_rates,
+                                     **shared, **own)
+            times, choices = result[:2]
             for k, n in enumerate(trial_counts):
-                out[i, k] = summary_features(times[:n], choices[:n])
+                out[i, k, :len(FEATURE_NAMES)] = summary_features(times[:n], choices[:n])
+                if with_rates:
+                    prefix = {name: values[:n] for name, values in result[2].items()}
+                    out[i, k, len(FEATURE_NAMES):] = rate_features(prefix, choices[:n])
         return out
 
     jobs = list(zip(range(len(parameters)), parameters, seeds))
@@ -140,8 +151,10 @@ def simulate_design_features(parameters, coherences, trial_counts, *, seeds, wor
     else:
         with ThreadPoolExecutor(workers) as pool:
             rows = list(pool.map(one_sample, jobs))
-    shape = (len(jobs), len(coherences), len(trial_counts), len(FEATURE_NAMES))
-    return np.array(rows, dtype=np.float32).reshape(shape)
+    out = np.array(rows, dtype=np.float32).reshape(len(jobs), len(coherences), len(trial_counts), n_columns)
+    if with_rates:
+        return out[..., :len(FEATURE_NAMES)], out[..., len(FEATURE_NAMES):]
+    return out
 
 
 def generate_dataset(n_samples=5000, n_trials=10000, coherence=0.15, *, seed=0, fixed=None, workers=1,

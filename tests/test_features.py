@@ -70,3 +70,15 @@ def test_shape_errors():
         f.summary_features(np.zeros(3), np.zeros(4))
     with pytest.raises(ValueError):
         f.dataset_features(np.zeros(3), np.zeros(3))
+
+
+def test_rate_features():
+    rates = {
+        "pop1_mean_first_100ms": np.array([2.0, 4.0, 6.0]), "pop2_mean_first_100ms": np.array([1.0, 2.0, 3.0]),
+        "winner_at_decision": np.array([20.0, np.nan, 24.0]), "loser_at_decision": np.array([1.0, np.nan, 3.0]),
+    }
+    values = dict(zip(f.RATE_FEATURE_NAMES, f.rate_features(rates, np.array([1, -1, 0]))))
+    assert values == {"early_rate_pop1": 4.0, "early_rate_pop2": 2.0, "winner_rate_at_decision": 22.0,
+                      "loser_rate_at_decision": 2.0}
+    undecided = {name: np.full(3, np.nan) for name in rates}
+    npt.assert_array_equal(f.rate_features(undecided, np.full(3, -1)), f.MISSING)
