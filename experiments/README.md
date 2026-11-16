@@ -16,6 +16,7 @@ Install the dependencies with `pip install -e ".[recovery,inference,experiments]
 | `threshold_design.py` | Does a speed–accuracy manipulation identify `jll` when the two thresholds are unknown? Simulates its own bank with random thresholds, then fits posteriors. | 50 min to simulate, 40 min to fit | `design/bank_thresholds.npz` (not committed: 60 MB), `design/threshold_design.csv`, `design/threshold_separation.csv`, `threshold_design.png` |
 | `neural_design.py` | Do firing rates identify `jll`, and does that survive an unknown gain or an unknown threshold? Simulates two banks with firing rates, then fits posteriors. | 40 min to simulate, 50 min to fit | `design/bank_rates_{fixed,random}.npz` (not committed: 25 MB each), `design/neural_design.csv`, `design/neural_anchor.npz`, `neural_design.png` |
 | `neural_checks.py` | Does the firing-rate result survive a less idealised measurement (unknown gain and offset, overdispersed counts), and have the unknown-gain estimators converged? Needs the banks of `neural_design.py`, and part 1 of them for the budget stage. | 30 min (`realism`), 40 min to simulate part 1 and 60 min to fit (`budget`) | `design/neural_checks_realism.csv`, `design/neural_checks_budget.csv` |
+| `roitman_behaviour.py` | Real data: what does the behaviour of the monkeys of Roitman & Shadlen (2002) say about the parameters, and does the model fit it? Downloads the trials (6,149, redistributed with PyDDM) to `data/roitman/`. | 30 min to simulate, 10 min to fit, 25 min to diagnose | `roitman/posterior_summary.csv`, `predictive_check.csv`, `posterior_samples.npz`, `closest_sets.csv`, `closest_fit.csv`, `roitman_behaviour.png` |
 | `estimator_checks.py` | Are the posterior estimators, not the data, the limit? Retrains three key designs with fewer simulations and several seeds. Needs all three banks. | 15 min | `design/estimator_checks.csv` |
 
 ## Reproducing the committed results
@@ -24,7 +25,7 @@ Install the dependencies with `pip install -e ".[recovery,inference,experiments]
 make experiments
 ```
 
-runs every command below, in about eight hours:
+runs every command below, in about nine hours (the last three need an internet connection the first time, to download the monkeys' data):
 
 ```bash
 python experiments/timestep_convergence.py
@@ -47,6 +48,9 @@ python experiments/neural_design.py fit
 python experiments/neural_checks.py realism
 python experiments/neural_design.py simulate --part 1
 python experiments/neural_checks.py budget
+python experiments/roitman_behaviour.py simulate
+python experiments/roitman_behaviour.py fit
+python experiments/roitman_behaviour.py diagnose
 ```
 
 `recovery_scaling.py simulate` skips datasets already cached in `results/recovery/`; delete a file to regenerate it.

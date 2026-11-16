@@ -11,7 +11,7 @@ test:  ## run the test suite
 lint:  ## static checks
 	$(PYTHON) -m ruff check .
 
-experiments:  ## rerun every experiment (about 8 hours on 10 cores; see experiments/README.md)
+experiments:  ## rerun every experiment (about 9 hours on 10 cores; see experiments/README.md)
 	$(PYTHON) experiments/timestep_convergence.py
 	$(PYTHON) experiments/ridge_validation.py --threshold 15 --tag _thr15
 	$(PYTHON) experiments/ridge_validation.py --threshold 10 --tag _thr10
@@ -32,6 +32,9 @@ experiments:  ## rerun every experiment (about 8 hours on 10 cores; see experime
 	$(PYTHON) experiments/neural_checks.py realism
 	$(PYTHON) experiments/neural_design.py simulate --part 1
 	$(PYTHON) experiments/neural_checks.py budget
+	$(PYTHON) experiments/roitman_behaviour.py simulate
+	$(PYTHON) experiments/roitman_behaviour.py fit
+	$(PYTHON) experiments/roitman_behaviour.py diagnose
 
 clean:  ## remove build products
 	rm -rf build dist src/*.egg-info src/wwparrecdl/_simulator.c src/wwparrecdl/*.so .pytest_cache .ruff_cache
