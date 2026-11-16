@@ -15,6 +15,7 @@ Install the dependencies with `pip install -e ".[recovery,inference,experiments]
 | `posterior_design.py` | Which experimental designs identify `jll` and `beta`? Trains a posterior estimator per design on the bank. | 40 min | `design/posterior_design.csv`, `design/posterior_anchor.npz`, `posterior_design.png` |
 | `threshold_design.py` | Does a speed–accuracy manipulation identify `jll` when the two thresholds are unknown? Simulates its own bank with random thresholds, then fits posteriors. | 50 min to simulate, 40 min to fit | `design/bank_thresholds.npz` (not committed: 60 MB), `design/threshold_design.csv`, `design/threshold_separation.csv`, `threshold_design.png` |
 | `neural_design.py` | Do firing rates identify `jll`, and does that survive an unknown gain or an unknown threshold? Simulates two banks with firing rates, then fits posteriors. | 40 min to simulate, 50 min to fit | `design/bank_rates_{fixed,random}.npz` (not committed: 25 MB each), `design/neural_design.csv`, `design/neural_anchor.npz`, `neural_design.png` |
+| `neural_checks.py` | Does the firing-rate result survive a less idealised measurement (unknown gain and offset, overdispersed counts), and have the unknown-gain estimators converged? Needs the banks of `neural_design.py`, and part 1 of them for the budget stage. | 30 min (`realism`), 40 min to simulate part 1 and 60 min to fit (`budget`) | `design/neural_checks_realism.csv`, `design/neural_checks_budget.csv` |
 | `estimator_checks.py` | Are the posterior estimators, not the data, the limit? Retrains three key designs with fewer simulations and several seeds. Needs all three banks. | 15 min | `design/estimator_checks.csv` |
 
 ## Reproducing the committed results
@@ -23,7 +24,7 @@ Install the dependencies with `pip install -e ".[recovery,inference,experiments]
 make experiments
 ```
 
-runs every command below, in about five and a half hours:
+runs every command below, in about eight hours:
 
 ```bash
 python experiments/timestep_convergence.py
@@ -43,6 +44,9 @@ python experiments/threshold_design.py fit
 python experiments/estimator_checks.py
 python experiments/neural_design.py simulate
 python experiments/neural_design.py fit
+python experiments/neural_checks.py realism
+python experiments/neural_design.py simulate --part 1
+python experiments/neural_checks.py budget
 ```
 
 `recovery_scaling.py simulate` skips datasets already cached in `results/recovery/`; delete a file to regenerate it.

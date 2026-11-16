@@ -7,7 +7,7 @@
 - **Theory.** `theory.mean_rate` and a `noise_sd` argument on the normal-form functions give the noise-averaged transfer function. `theory.reduced_model`, `theory.first_passage` and `theory.decision_statistics` implement a one-dimensional reduced model of the decision that predicts accuracy and mean decision times.
 - **Design grids.** `datasets.simulate_design_features` simulates parameter sets at several coherences and nested trial counts; a setting such as the threshold can differ between parameter sets, and trial-averaged firing rates (`features.rate_features`) can be returned with the behavioural features.
 - **Posterior estimation.** `wwparrecdl.inference` (needs `sbi`, installed by the `inference` extra) trains an amortised posterior estimator for box-bounded parameters and summarises its width, calibration and correlations.
-- **Experiments.** `theory_ridge.py` (theory against the simulated ridge), `design_bank.py` and `posterior_design.py` (posteriors under 40 single- and two-threshold designs), `threshold_design.py` (a speed–accuracy manipulation with unknown thresholds), `estimator_checks.py` (convergence of the posterior estimators) and `neural_design.py` (firing rates measured with spike-count noise).
+- **Experiments.** `theory_ridge.py` (theory against the simulated ridge), `design_bank.py` and `posterior_design.py` (posteriors under 40 single- and two-threshold designs), `threshold_design.py` (a speed–accuracy manipulation with unknown thresholds), `estimator_checks.py` (convergence of the posterior estimators), `neural_design.py` (firing rates measured with spike-count noise) and `neural_checks.py` (a less idealised rate measurement, and larger training sets).
 
 ### Changed
 

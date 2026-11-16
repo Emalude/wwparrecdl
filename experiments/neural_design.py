@@ -62,26 +62,31 @@ CHECK_BUDGETS = (5000, 10000)
 CHECK_SEEDS = (1, 2)
 
 
-def bank_path(kind):
-    return OUT / f"bank_rates_{kind}.npz"
+def bank_path(kind, part=0):
+    """File of one bank. Parts above 0 are further, independent draws used by neural_checks.py."""
+    return OUT / (f"bank_rates_{kind}.npz" if part == 0 else f"bank_rates_{kind}_part{part}.npz")
 
 
-def simulate(kind, workers):
+def simulate(kind, workers, part=0):
     """Simulate one bank: behavioural and firing-rate features of every valid parameter set."""
     start = time.time()
     index = BANKS.index(kind)
-    parameters = sample_prior(N_DRAWS, np.random.default_rng([BASE_SEED, index, 0]))
+
+    def stream(k):  # entropy of the k-th random stream of this bank and part
+        return [BASE_SEED, index, k] if part == 0 else [BASE_SEED, index, k, part]
+
+    parameters = sample_prior(N_DRAWS, np.random.default_rng(stream(0)))
     thresholds = (np.full(N_DRAWS, c.THRESHOLD) if kind == "fixed"
-                  else np.random.default_rng([BASE_SEED, index, 1]).uniform(*THRESHOLD_RANGE, N_DRAWS))
+                  else np.random.default_rng(stream(1)).uniform(*THRESHOLD_RANGE, N_DRAWS))
     nondecision = FEATURE_NAMES.index("nondecision_rate")
 
     pilot = simulate_design_features(parameters, [0.0], [PILOT_TRIALS], threshold=thresholds, workers=workers,
-                                     seeds=np.random.SeedSequence([BASE_SEED, index, 2]).spawn(N_DRAWS))[:, 0, 0, :]
+                                     seeds=np.random.SeedSequence(stream(2)).spawn(N_DRAWS))[:, 0, 0, :]
     passed = pilot[:, nondecision] < PILOT_MAX_NONDECISION
     print(f"{kind}: pilot passes {passed.sum()} of {N_DRAWS} parameter sets ({(time.time() - start) / 60:.1f} min)",
           flush=True)
 
-    seeds = np.random.SeedSequence([BASE_SEED, index, 3]).spawn(N_DRAWS)
+    seeds = np.random.SeedSequence(stream(3)).spawn(N_DRAWS)
     shape = (N_DRAWS, len(COHERENCES), len(TRIAL_COUNTS))
     features = np.full((*shape, len(FEATURE_NAMES)), np.nan, np.float32)
     rates = np.full((*shape, len(RATE_FEATURE_NAMES)), np.nan, np.float32)
@@ -91,11 +96,12 @@ def simulate(kind, workers):
     valid = passed & (features[:, COHERENCES.index(0.0), -1, nondecision] < MAX_NONDECISION)
 
     OUT.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(bank_path(kind), parameters=parameters, thresholds=thresholds, features=features,
+    np.savez_compressed(bank_path(kind, part), parameters=parameters, thresholds=thresholds, features=features,
                         rates=rates, valid=valid, coherences=np.array(COHERENCES),
                         trial_counts=np.array(TRIAL_COUNTS), feature_names=np.array(FEATURE_NAMES),
                         rate_feature_names=np.array(RATE_FEATURE_NAMES), parameter_names=np.array(c.PARAMETER_NAMES))
-    print(f"wrote {bank_path(kind).name}: {valid.sum()} valid parameter sets ({(time.time() - start) / 60:.1f} min)",
+    print(f"wrote {bank_path(kind, part).name}: {valid.sum()} valid parameter sets "
+          f"({(time.time() - start) / 60:.1f} min)",
           flush=True)
 
 
@@ -116,19 +122,25 @@ def designs():
     return result
 
 
-def measure(rates, nondecision, n_trials, n_neurons, gain, rng):
+def measure(rates, nondecision, n_trials, n_neurons, gain, rng, offset=None, fano=1.0):
     """Firing rates as measured from spike counts.
 
     ``rates`` holds trial-averaged rates with the last axis ordered as
-    RATE_FEATURE_NAMES. Each of ``n_neurons`` neurons per population fires as a Poisson
-    process at ``gain`` times the model's rate, and spikes are counted in a fixed window
-    per trial. Rates at the decision use decided trials only.
+    RATE_FEATURE_NAMES. Each of ``n_neurons`` neurons per population fires at ``gain``
+    times the model's rate plus ``offset`` (Hz; one value per parameter set), and spikes
+    are counted in a fixed window per trial. Counts are Poisson, or overdispersed with
+    variance ``fano`` times the mean when ``fano`` exceeds 1. Rates at the decision use
+    decided trials only.
     """
     window = np.array([WINDOWS[name] for name in RATE_FEATURE_NAMES])
     trials = np.stack([np.full_like(nondecision, n_trials)] * 2
                       + [np.maximum(np.round(n_trials * (1 - nondecision)), 1)] * 2, axis=-1)
     exposure = window * trials * n_neurons
-    expected = np.clip(gain.reshape(-1, *[1] * (rates.ndim - 1)) * rates, 0, None) * exposure
+    per_set = (-1, *[1] * (rates.ndim - 1))
+    recorded = gain.reshape(per_set) * rates + (0.0 if offset is None else offset.reshape(per_set))
+    expected = np.clip(recorded, 0, None) * exposure
+    if fano > 1:  # gamma-Poisson mixture: mean ``expected``, variance ``fano * expected``
+        expected = rng.gamma(np.maximum(expected, 1e-12) / (fano - 1), fano - 1)
     return rng.poisson(expected) / exposure
 
 
@@ -189,12 +201,18 @@ def fit_design(job):
     return rows, anchor_samples
 
 
-def load_bank(kind):
-    data = np.load(bank_path(kind))
-    valid = data["valid"]
-    return {"parameters": data["parameters"][valid], "thresholds": data["thresholds"][valid],
-            "features": data["features"][valid], "rates": data["rates"][valid],
-            "coherences": np.round(data["coherences"] * 100, 1).tolist(), "trial_counts": data["trial_counts"].tolist()}
+def load_bank(kind, parts=(0,)):
+    """Valid parameter sets of one bank, with the given parts concatenated."""
+    arrays = {key: [] for key in ("parameters", "thresholds", "features", "rates")}
+    for part in parts:
+        data = np.load(bank_path(kind, part))
+        valid = data["valid"]
+        for key, values in arrays.items():
+            values.append(data[key][valid])
+    bank = {key: np.concatenate(values) for key, values in arrays.items()}
+    bank["coherences"] = np.round(data["coherences"] * 100, 1).tolist()
+    bank["trial_counts"] = data["trial_counts"].tolist()
+    return bank
 
 
 def label(design):
@@ -354,10 +372,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("command", choices=["simulate", "fit", "figure"])
     parser.add_argument("--workers", type=int, default=os.cpu_count(), help="threads (simulate) or processes (fit)")
+    parser.add_argument("--part", type=int, default=0, help="simulate a further, independent part of each bank")
     args = parser.parse_args()
     if args.command == "simulate":
         for kind in BANKS:
-            simulate(kind, args.workers)
+            simulate(kind, args.workers, args.part)
     elif args.command == "fit":
         fit(max(1, args.workers - 2))
     else:

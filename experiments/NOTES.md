@@ -13,9 +13,9 @@ Settings unless stated: `I0` = 0.3255 nA, `jlr` = 0.0497, `ndt` = 0, 1 ms step, 
 3. **A second threshold breaks the degeneracy only if both thresholds are known.** With trials at 15 and 10 Hz and the thresholds known, `jll` narrows to 0.26 with six coherences and 2,000 trials per condition, and 250 trials at one coherence under each threshold (500 trials) already give 0.67.
 4. **With unknown thresholds, a speed–accuracy manipulation does not identify `jll`.** When each condition's threshold has to be inferred, `jll` stays at 0.81 to 0.91 of its prior width, and the thresholds themselves are hardly identified. Even threshold differences of 6 Hz or more leave it at 0.73.
 5. **Firing rates identify `jll`.** Adding four trial-averaged rates per coherence, measured as spike counts, narrows `jll` from 0.93 of its prior width to 0.17 with one neuron recorded per population and 0.08 with ten (six coherences, 2,000 trials). One coherence, 125 trials and ten neurons already give 0.45.
-6. **This survives an unknown gain between model and recorded rates, if early rates and rates at the decision are both measured** (0.19 to 0.24 with ten neurons). Either kind alone fails with an unknown gain; their ratios are what matters.
-7. **With rates, the threshold need not be known**: the rate at the decision pins it, and `jll` narrows to 0.18. With both gain and threshold unknown, `jll` only narrows to 0.49.
-8. **These posteriors are calibrated, and the negative results do not depend on the estimator's training budget.** Central 50% and 90% intervals cover the true value at close to the nominal rates in every study, and the widths in points 1 and 4 do not shrink with more simulations. The widths with firing rates are still shrinking, so they are upper bounds.
+6. **An unknown gain between model and recorded rates costs nothing, if early rates and rates at the decision are both measured** (0.07 with ten neurons and enough training). Either kind alone fails with an unknown gain; their ratios are what matters. **An unknown offset as well costs more** (`jll` at 0.30), but still leaves a large gain over behaviour alone.
+7. **With rates, the threshold need not be known**: the rate at the decision pins it, and `jll` narrows to 0.10. With both gain and threshold unknown, `jll` narrows to 0.27.
+8. **These posteriors are calibrated, and the negative results do not depend on the estimator's training budget.** Central 50% and 90% intervals cover the true value at close to the nominal rates in every study, and the widths in points 1 and 4 do not shrink with more simulations. The widths with firing rates were re-estimated with larger training sets and have largely converged.
 
 **Why**
 
@@ -489,6 +489,39 @@ The true values are 0.2609 and 1. With rates, the posterior shrinks to a short s
 
 The estimators with rates are still improving with more simulations, and those with an unknown gain vary between seeds. The widths in this section are therefore upper bounds: the true posteriors are at least this narrow.
 
+### Less idealised measurement
+
+**Script and outputs:** `neural_checks.py`; `results/design/neural_checks_realism.csv` and `neural_checks_budget.csv`.
+
+Recorded rates may contain activity the model does not describe, such as a sustained response to the choice targets. To represent this, each data set's rates are the model's rates times an unknown gain (0.5 to 2) plus an unknown offset (0 to 30 Hz), and spike counts are Poisson or overdispersed (variance twice the mean). The estimator is told neither the gain nor the offset. Six coherences, ten neurons per population unless stated, threshold known; each simulated parameter set is measured four times independently for training.
+
+| Rate measurement | `jll` width, 500 trials | 2,000 trials |
+|---|---|---|
+| Unknown gain | 0.12 | 0.07 |
+| Unknown gain and offset | 0.41 | 0.30 |
+| Unknown gain and offset, overdispersed counts | 0.41 | 0.29 |
+| Unknown gain and offset, rates at the decision only | 0.67 | 0.74 |
+| Unknown gain and offset, 100 neurons | – | 0.20 |
+
+- **An unknown gain costs nothing** once the estimator is trained on several measurements of each simulation.
+- **An unknown offset is the real cost**: `jll` narrows to 0.30 instead of 0.07. This is still far below behaviour alone (0.93), but it needs both early rates and rates at the decision.
+- **Overdispersed spike counts make no further difference.**
+
+### Training budget of the estimators with an unknown gain
+
+Six coherences, 2,000 trials, ten neurons, all rates. The training set is enlarged with a second, independent part of each bank, and with four independent measurements of every simulated parameter set.
+
+| Threshold | Gain | About 21,500 parameter sets, 1 measurement | 21,500, 4 measurements | About 44,000, 1 measurement | 44,000, 4 measurements |
+|---|---|---|---|---|---|
+| Known | Unknown | 0.12 | 0.10 | 0.15 | 0.07 |
+| Known | Known | – | – | 0.09 | – |
+| Free | Unknown | 0.50 | 0.28 | 0.46 | 0.27 |
+| Free | Known | – | – | 0.10 | – |
+
+- **With a known threshold, the unknown-gain estimator has converged** at 0.07 to 0.15, the same as with a known gain. The 0.24 in the first table of this section was estimator noise.
+- **With both threshold and gain unknown, repeated measurements matter and more parameter sets do not**: the width is 0.28 with four measurements at either bank size, against 0.50 and 0.46 with one. The 0.49 reported above is therefore too pessimistic.
+- **Calibration.** Over these 19 fits, coverage of the central 50% interval of `jll` is 46% to 55% and of the 90% interval 88% to 94%.
+
 ### Interpretation
 
 In the reduced model, behaviour determines only a growth rate and a gain per condition. A firing rate measures the state of the network directly: the early rate reflects the symmetric state, and the rate at the decision reflects the threshold. Each adds a number that behaviour does not provide, which is why rates remove the undetermined direction, and why the rate at the decision can stand in for knowledge of the threshold. This is an interpretation: it was not tested separately.
@@ -503,7 +536,7 @@ In the reduced model, behaviour determines only a growth rate and a gain per con
 - **Posteriors use 14 summary features per condition.** Features that use more of the RT distributions could identify more.
 - **Each design was fitted once.** Repeated fits differ by about 0.015 (SD), and by more for the estimator with two known random thresholds.
 - **A calibrated estimator bounds the posterior width from above.** The convergence checks cover seven designs; the others were not checked.
-- **The neural measurement model is simple.** Every recorded neuron fires at its population's rate with Poisson noise. Differences between neurons, correlated variability, and the choice of which neurons belong to which population are not modelled, beyond a single unknown gain.
+- **The neural measurement model is simple.** Every recorded neuron fires at an affine function of its population's rate, with Poisson or overdispersed noise. Differences between neurons, correlated variability, response latencies and time-varying components that the model lacks are not represented.
 - **Firing rates are summarised by four numbers per coherence.** Time courses of the rates were not used.
 - **The conditional posteriors are slices of an estimated four-dimensional density**, which is less reliable than its marginals.
 

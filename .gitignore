@@ -28,3 +28,6 @@ experiments/results/design/bank_*.npz
 
 # Training logs written by sbi
 sbi-logs/
+
+# Logs of long runs
+.scratch/
