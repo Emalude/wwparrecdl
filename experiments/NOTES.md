@@ -1,6 +1,6 @@
 # Experiment notes
 
-Results of 2026-11-11 to 2026-11-16, generated with version 0.3.0 of the simulator. Earlier results, obtained with the numerics of the thesis code, are superseded; the last section says what changed.
+Results of 2026-11-11 to 2026-11-17, generated with version 0.3.0 of the simulator. Earlier results, obtained with the numerics of the thesis code, are superseded; the last section says what changed.
 
 Settings unless stated: `I0` = 0.3255 nA, `jlr` = 0.0497, `ndt` = 0, 1 ms step, threshold 15 Hz. The anchor is the reference point (`jll`, `beta`) = (0.2609, 1.0). RT is the median correct reaction time, and accuracy is computed over decided trials.
 
@@ -22,23 +22,25 @@ Settings unless stated: `I0` = 0.3255 nA, `jlr` = 0.0497, `ndt` = 0, 1 ms step, 
 9. **In the behaviour of two monkeys (Roitman & Shadlen, 2002), `jll` is not identified either.** The simulated data sets closest to each monkey's span the whole prior range of `jll`, with `jll` and `beta` negatively correlated (-0.55 to -0.86), under every variant of the model tried.
 10. **The model fits one monkey adequately and the other only partly.** With the thesis settings it is too slow for both. A lower threshold fixes this for monkey 1; monkey 2's fast responses are not reproduced.
 11. **The posterior estimator is unreliable on these data**, because the model cannot produce them exactly. Conclusions from real data rest on the closest-set analysis.
+12. **The same holds in eight further sessions from two more monkeys** (Steinemann et al., 2024): the sets that fit each session's behaviour span the prior range of `jll` (IQR ratio 0.97 to 1.15). The fits again need low thresholds and almost no non-decision time.
+13. **Whether LIP firing rates identify `jll` in real data remains untested.** Adding the recorded rates narrows `jll` among the closest sets, but the model does not reproduce those rates, the narrowing costs the fit to behaviour, and the comparison has little power even on synthetic data. A posterior estimator has the power on simulated sessions of this size (0.51 to 0.63 of the prior range, against 0.85 to 0.87 from behaviour), but on the recorded sessions its seeds disagree and its predictions miss the data.
 
 **Why**
 
-12. **Noise explains the tilt of the ridge.** The iso-λ curve of the noise-averaged model predicts the simulated ridge at 15 Hz to within 0.0002 in `beta`; the noiseless curve is off by up to 0.0025.
-13. **A two-number reduced model predicts the ridge at both thresholds** to within 0.0005, and predicts accuracy within 0.05 and mean decision time within 6% at the anchor.
-14. **It also explains why high coherence helps a little.** The model's gain changes by a third along the ridge, and low- and high-coherence decisions depend on it differently. The predicted RT differences have the right sign and coherence-dependence, but are 1.3 to 5.5 times too large at 51.2% coherence.
+14. **Noise explains the tilt of the ridge.** The iso-λ curve of the noise-averaged model predicts the simulated ridge at 15 Hz to within 0.0002 in `beta`; the noiseless curve is off by up to 0.0025.
+15. **A two-number reduced model predicts the ridge at both thresholds** to within 0.0005, and predicts accuracy within 0.05 and mean decision time within 6% at the anchor.
+16. **It also explains why high coherence helps a little.** The model's gain changes by a third along the ridge, and low- and high-coherence decisions depend on it differently. The predicted RT differences have the right sign and coherence-dependence, but are 1.3 to 5.5 times too large at 51.2% coherence.
 
-15. **It accounts for what each design identifies.** Each condition yields two numbers (a growth rate and a gain) plus the non-decision time. Counting these against the unknowns gives one undetermined direction with a single known threshold, none with two known thresholds, and two with two unknown thresholds, as observed.
+17. **It accounts for what each design identifies.** Each condition yields two numbers (a growth rate and a gain) plus the non-decision time. Counting these against the unknowns gives one undetermined direction with a single known threshold, none with two known thresholds, and two with two unknown thresholds, as observed.
 
 **Direct tests of the ridge**
 
-16. **Points on the noiseless iso-λ ridge do not behave alike.** Between its ends, accuracy differs by up to 3.1 points and RT by up to 18% (14% at 10 Hz). A shift of 0.01 in `beta` off the ridge changes RT by 36% or more.
-17. **A ridge calibrated on behaviour is degenerate up to 12.8% coherence** (with `jlr` and `ndt` fixed): choice and RT distributions are statistically indistinguishable with 10,000 trials per coherence.
-18. **High coherence separates the points.** At 51.2% coherence, RT on the calibrated ridge differs from the anchor by up to 1.9% at 15 Hz and 5.6% at 10 Hz. Detecting it needs about 2,200 to 5,600 trials per coherence at 15 Hz and 300 to 830 at 10 Hz.
-19. **Firing rates separate the points.** The winner's attractor rate at 15% coherence goes from 24 to 36 Hz along the ridge. Its rate at the decision changes much less, from 20.2 to 22.2 Hz.
-20. **The regression network recovers `jll` poorly because of the trade-off with `beta`.** With all four parameters free, R² is 0.28 for `jll` and 0.79 for `beta`. Fixing `beta` raises `jll` to 0.90; fixing `jll` raises `beta` to 0.95.
-21. **The results do not depend on the integration step.**
+18. **Points on the noiseless iso-λ ridge do not behave alike.** Between its ends, accuracy differs by up to 3.1 points and RT by up to 18% (14% at 10 Hz). A shift of 0.01 in `beta` off the ridge changes RT by 36% or more.
+19. **A ridge calibrated on behaviour is degenerate up to 12.8% coherence** (with `jlr` and `ndt` fixed): choice and RT distributions are statistically indistinguishable with 10,000 trials per coherence.
+20. **High coherence separates the points.** At 51.2% coherence, RT on the calibrated ridge differs from the anchor by up to 1.9% at 15 Hz and 5.6% at 10 Hz. Detecting it needs about 2,200 to 5,600 trials per coherence at 15 Hz and 300 to 830 at 10 Hz.
+21. **Firing rates separate the points.** The winner's attractor rate at 15% coherence goes from 24 to 36 Hz along the ridge. Its rate at the decision changes much less, from 20.2 to 22.2 Hz.
+22. **The regression network recovers `jll` poorly because of the trade-off with `beta`.** With all four parameters free, R² is 0.28 for `jll` and 0.79 for `beta`. Fixing `beta` raises `jll` to 0.90; fixing `jll` raises `beta` to 0.95.
+23. **The results do not depend on the integration step.**
 
 ## Time-step convergence
 
@@ -602,6 +604,70 @@ The neural posterior estimator was trained on all 14 features per coherence with
 - **The estimator is not reliable here.** It places the non-decision time at the prior's lower bound, and data simulated from the posterior are slower than the monkeys', grossly so for monkey 2. An estimator trained on simulations is not expected to behave well on data the model cannot produce; the closest-set analysis above is the one to rely on.
 - **On held-out simulations the same estimators are calibrated** (coverage 47% to 52% for 50% intervals and 87% to 92% for 90% intervals), so the failure comes from the mismatch between model and data.
 
+## Real data: behaviour and LIP firing rates (Steinemann et al., 2024)
+
+**Script and outputs:** `steinemann_lip.py`; `results/steinemann/` and `results/steinemann_lip.png`.
+
+**Data:** eight sessions from two monkeys (M and J), with 1,696 to 2,894 reaction-time trials each at the six coherences, and 9 to 34 simultaneously recorded LIP neurons whose response fields cover the contralateral choice target (Zenodo record 13207505). Mean RT falls from about 1077 ms at zero coherence to 475 ms at 51.2%. About two thirds of the trials contain a brief, weak motion pulse.
+
+**Model settings:** threshold free between 5 and 20 Hz and non-decision time free from 0, as the first real-data analysis required. 50,000 parameter sets, of which 22,568 are valid.
+
+**Method:** the simulated data sets closest to each session, as in the previous section. Behaviour is compared on accuracy and the mean and five quantiles of correct RTs. Firing rates are compared on 24 numbers per session: at each coherence, the population's rate 200 to 300 ms after motion onset when the motion points towards or away from its target, and 100 to 50 ms before the saccade when its target is or is not chosen. These are matched to the model's early rates of the two populations and to its winner's and loser's rates at the decision. The 24 rates are standardised, which removes any gain and offset. Distances are in units of each feature's spread over the simulations.
+
+### Results by session
+
+| Session | Monkey | Trials | Behaviour: best distance | `jll` IQR / prior IQR | Correlation of `jll` and `beta` | Threshold (Hz), quartiles | Non-decision time (ms), quartiles | With rates: `jll` IQR ratio | `jll` median | Behaviour distance of the best set | Rate distance of the best set | No-pulse trials: behaviour | With rates |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| M1 | M | 1696 | 0.32 | 0.98 | -0.73 | 6.0 to 8.6 | 0 to 42 | 0.63 | 0.290 | 3.74 | 6.1 | 1.10 | 0.75 |
+| M2 | M | 2256 | 0.28 | 1.15 | -0.75 | 5.7 to 7.2 | 0 to 46 | 0.68 | 0.260 | 0.50 | 4.9 | 1.09 | 0.83 |
+| M3 | M | 1859 | 0.26 | 1.14 | -0.72 | 5.7 to 7.7 | 0 to 48 | 0.78 | 0.265 | 0.42 | 4.1 | 1.09 | 0.74 |
+| M4 | M | 2076 | 0.26 | 1.03 | -0.71 | 5.7 to 8.0 | 0 to 49 | 0.81 | 0.285 | 0.67 | 2.3 | 0.96 | 0.95 |
+| M5 | M | 1797 | 0.30 | 0.98 | -0.71 | 6.1 to 9.5 | 0 to 52 | 0.80 | 0.262 | 0.46 | 1.7 | 1.13 | 0.90 |
+| J6 | J | 2449 | 0.10 | 1.08 | -0.78 | 7.8 to 14.6 | 30 to 120 | 0.68 | 0.260 | 0.31 | 3.3 | 1.16 | 0.96 |
+| J7 | J | 2799 | 0.19 | 1.04 | -0.69 | 6.4 to 9.4 | 0 to 78 | 0.77 | 0.285 | 1.02 | 2.7 | 0.98 | 0.92 |
+| J8 | J | 2894 | 0.18 | 0.97 | -0.65 | 6.0 to 8.8 | 0 to 69 | 0.74 | 0.261 | 0.56 | 3.5 | 0.97 | 0.80 |
+
+The median behaviour distance over all simulated sets is 0.50 to 0.75.
+
+### Behaviour
+
+- **`jll` is not identified in any of the eight sessions.** The sets that fit the behaviour best span the prior range of `jll` (IQR ratio 0.97 to 1.15), with `jll` and `beta` negatively correlated (-0.65 to -0.78). Trials without a pulse give the same result (0.96 to 1.16).
+- **The behaviour is fitted well** (best distances 0.10 to 0.32), **but with settings that are hard to interpret**: thresholds near the bottom of the allowed range and non-decision times near zero in seven of the eight sessions. As with the monkeys of Roitman & Shadlen, the model needs all of the reaction time for its decision process.
+
+### Firing rates
+
+- **Adding the rates narrows `jll` in every session, to 0.63 to 0.81 of its prior range** (0.74 to 0.96 on trials without a pulse).
+- **This narrowing is not reliable evidence**, for three reasons:
+  - **The model does not reproduce the recorded rates.** The best sets are 1.7 to 6.1 units from the data in rates, against 0.10 to 0.32 in behaviour. The standardised profile has the right overall shape (panel c of the figure; correlations of 0.93 to 0.99), but the data lie outside the range the model spans.
+  - **Fitting the rates costs the fit to behaviour.** The behaviour distance of the best set rises to 0.31 to 3.74, and in three sessions the selected sets have non-decision times of 220 to 420 ms and nearly flat chronometric curves (panel d).
+  - **The implied `jll` is not consistent across sessions of the same monkey**: medians of 0.260 to 0.290 for monkey M and 0.260 to 0.285 for monkey J.
+- **The method itself has little power to use rates.** On 300 synthetic sessions generated from the model (250 trials per coherence, 15 neurons, random gain and offset), the same analysis gives a `jll` range of 0.95 (quartiles 0.85 to 1.03) from behaviour and 0.88 (0.79 to 0.95) with rates, and the median `jll` of the closest sets explains 12% and 19% of the variance of the true value. The real sessions narrow more than this, which points to the mismatch above and not to information in the rates.
+
+### Secondary check: a neural posterior estimator
+
+`steinemann_lip.py posterior` trains posterior estimators on the same simulations, with a non-decision time drawn between 0 and 500 ms and rates measured as spike counts from 15 neurons with a random gain and offset, then standardised as the data are. Two estimators (seeds) are trained for each input set and trial count.
+
+- **When the model is true, rates narrow `jll` under this measurement.** On 1,000 held-out simulated sessions, the posterior of `jll` has 0.85 to 0.87 of the prior range from behaviour and 0.51 to 0.63 with rates (0.63 at 250 trials per coherence, 0.52 at 500), and it is calibrated (its 50% and 90% intervals contain the truth in 0.46 to 0.50 and 0.87 to 0.90 of cases). The estimator uses the rates far better than the closest-set comparison (0.88), but the gain is smaller than in the idealised study (0.07 to 0.30). The two differ in several ways whose separate effects were not measured: here the threshold, the gain and the offset are all unknown, each rate comes from half of 250 to 500 trials, and the threshold range is wider.
+- **On the monkeys' sessions the estimator cannot be trusted.**
+  - **Its two seeds disagree**: the width of the `jll` posterior differs between them by up to 1.16 of the prior range (median difference 0.17).
+  - **Its posteriors sit on the edge of the prior**: the median threshold is within 0.1 Hz of the 5 Hz bound in 11 of 16 cases, and `jll` is at its lower bound of 0.25 in most sessions of monkey M.
+  - **Data simulated from the posteriors do not match the sessions**: 20 to 35 of 41 behavioural features and 5 to 17 of 24 rates fall inside the 95% predictive interval.
+
+| Session | Behaviour: `jll` IQR ratio (two seeds) | `jll` median (two seeds) | With rates: `jll` IQR ratio (two seeds) | `jll` median (two seeds) | Threshold median (Hz), first seed | Behavioural features inside the predictive interval | Rates inside |
+|---|---|---|---|---|---|---|---|
+| M1 | 0.06, 0.00 | 0.251, 0.250 | 0.06, 0.00 | 0.253, 0.250 | 5.0 | 26 of 41 | 5 of 24 |
+| M2 | 0.14, 0.00 | 0.252, 0.250 | 0.00, 0.12 | 0.250, 0.250 | 5.0 | 30 of 41 | 7 of 24 |
+| M3 | 0.05, 0.00 | 0.251, 0.250 | 1.17, 0.42 | 0.266, 0.253 | 5.0 | 21 of 41 | 16 of 24 |
+| M4 | 0.04, 0.00 | 0.251, 0.250 | 1.35, 0.19 | 0.267, 0.253 | 5.0 | 21 of 41 | 16 of 24 |
+| M5 | 0.09, 0.01 | 0.251, 0.250 | 0.55, 0.11 | 0.259, 0.251 | 5.1 | 28 of 41 | 14 of 24 |
+| J6 | 0.94, 0.37 | 0.278, 0.297 | 0.19, 0.67 | 0.252, 0.261 | 5.5 | 35 of 41 | 17 of 24 |
+| J7 | 0.74, 0.54 | 0.262, 0.255 | 0.30, 0.00 | 0.269, 0.250 | 5.0 | 31 of 41 | 6 of 24 |
+| J8 | 0.48, 0.25 | 0.256, 0.253 | 0.13, 0.17 | 0.252, 0.253 | 5.3 | 20 of 41 | 12 of 24 |
+
+As with the monkeys of Roitman & Shadlen, these posteriors are not evidence about `jll` in either direction.
+
+**Conclusion.** The behavioural claim is confirmed in eight further sessions from two more monkeys. The claim that firing rates identify `jll` could not be tested on these data. The closest-set comparison is too coarse to use rates even when the model is true. The posterior estimator has the power (it narrows `jll` to 0.51 to 0.63 on simulated sessions of this size) but is unreliable on data the model does not reproduce, and the model does not reproduce the recorded rates.
+
 ## Limitations
 
 - **One summary statistic at one coherence defines the calibrated ridge.** The agreement of the RT and accuracy calibrations and the validation across coherences check how far it generalises.
@@ -613,7 +679,8 @@ The neural posterior estimator was trained on all 14 features per coherence with
 - **Each design was fitted once.** Repeated fits differ by about 0.015 (SD), and by more for the estimator with two known random thresholds.
 - **A calibrated estimator bounds the posterior width from above.** The convergence checks cover seven designs; the others were not checked.
 - **The real-data analysis fixes every parameter that the thesis fixes** (stimulus gain, noise amplitude, time constants). Wong & Wang tuned these to the same monkeys with a different numerical scheme, so they may no longer be the best values.
-- **The closest-set analysis is a coarse substitute for a posterior**: it depends on the features compared and on the fraction of sets kept.
+- **The closest-set analysis is a coarse substitute for a posterior**: it depends on the features compared and on the fraction of sets kept, and it has little power to use firing rates.
+- **The mapping from model rates to LIP rates is rough.** The windows (200 to 300 ms after motion onset, 100 to 50 ms before the saccade) are fixed by hand, early rates use only trials with reaction times of 400 ms or more, and LIP activity has components the model lacks (a dip after motion onset, a response to the choice targets).
 - **The neural measurement model is simple.** Every recorded neuron fires at an affine function of its population's rate, with Poisson or overdispersed noise. Differences between neurons, correlated variability, response latencies and time-varying components that the model lacks are not represented.
 - **Firing rates are summarised by four numbers per coherence.** Time courses of the rates were not used.
 - **The conditional posteriors are slices of an estimated four-dimensional density**, which is less reliable than its marginals.

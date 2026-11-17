@@ -1,0 +1,17 @@
+session,monkey,criterion,behaviour_inside,rates_inside,behaviour_features,rates_features,predicted_nondecision_rate
+20201030,Mars,behaviour,18,4,41,24,0.0072
+20201116,Mars,behaviour,20,14,41,24,0.0068
+20201208,Mars,behaviour,18,18,41,24,0.0064
+20201211,Mars,behaviour,22,16,41,24,0.0040
+20201030,Mars,behaviour and rates,26,5,41,24,0.0015
+20201116,Mars,behaviour and rates,21,16,41,24,0.0023
+20201208,Mars,behaviour and rates,21,16,41,24,0.0038
+20201211,Mars,behaviour and rates,28,14,41,24,0.0035
+20201110,Mars,behaviour,17,7,41,24,0.0046
+20211011,Jones,behaviour,40,3,41,24,0.0003
+20211015,Jones,behaviour,28,5,41,24,0.0003
+20211020,Jones,behaviour,31,4,41,24,0.0004
+20201110,Mars,behaviour and rates,30,7,41,24,0.0095
+20211011,Jones,behaviour and rates,35,17,41,24,0.0019
+20211015,Jones,behaviour and rates,31,6,41,24,0.0003
+20211020,Jones,behaviour and rates,20,12,41,24,0.0020

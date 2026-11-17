@@ -17,6 +17,7 @@ Install the dependencies with `pip install -e ".[recovery,inference,experiments]
 | `neural_design.py` | Do firing rates identify `jll`, and does that survive an unknown gain or an unknown threshold? Simulates two banks with firing rates, then fits posteriors. | 40 min to simulate, 50 min to fit | `design/bank_rates_{fixed,random}.npz` (not committed: 25 MB each), `design/neural_design.csv`, `design/neural_anchor.npz`, `neural_design.png` |
 | `neural_checks.py` | Does the firing-rate result survive a less idealised measurement (unknown gain and offset, overdispersed counts), and have the unknown-gain estimators converged? Needs the banks of `neural_design.py`, and part 1 of them for the budget stage. | 30 min (`realism`), 40 min to simulate part 1 and 60 min to fit (`budget`) | `design/neural_checks_realism.csv`, `design/neural_checks_budget.csv` |
 | `roitman_behaviour.py` | Real data: what does the behaviour of the monkeys of Roitman & Shadlen (2002) say about the parameters, and does the model fit it? Downloads the trials (6,149, redistributed with PyDDM) to `data/roitman/`. | 30 min to simulate, 10 min to fit, 25 min to diagnose | `roitman/posterior_summary.csv`, `predictive_check.csv`, `posterior_samples.npz`, `closest_sets.csv`, `closest_fit.csv`, `roitman_behaviour.png` |
+| `steinemann_lip.py` | Real data with firing rates: do the LIP rates of the monkeys of Steinemann et al. (2024) narrow the range of `jll` that their behaviour leaves open? Downloads the recordings (814 MB, Zenodo record 13207505) to `data/steinemann/`; unpacking needs `bsdtar`. | 10 min to download and extract, 15 min to simulate, 2 min to analyse, 60 min for the posterior estimators | `steinemann/sessions.csv`, `closest_sets.csv`, `rate_profiles.csv`, `synthetic_check.csv`, `posterior_summary.csv`, `posterior_predictive.csv`, `steinemann_lip.png` |
 | `estimator_checks.py` | Are the posterior estimators, not the data, the limit? Retrains three key designs with fewer simulations and several seeds. Needs all three banks. | 15 min | `design/estimator_checks.csv` |
 
 ## Reproducing the committed results
@@ -25,7 +26,7 @@ Install the dependencies with `pip install -e ".[recovery,inference,experiments]
 make experiments
 ```
 
-runs every command below, in about nine hours (the last three need an internet connection the first time, to download the monkeys' data):
+runs every command below, in about ten and a half hours (the last seven need an internet connection the first time, to download the monkeys' data):
 
 ```bash
 python experiments/timestep_convergence.py
@@ -51,6 +52,10 @@ python experiments/neural_checks.py budget
 python experiments/roitman_behaviour.py simulate
 python experiments/roitman_behaviour.py fit
 python experiments/roitman_behaviour.py diagnose
+python experiments/steinemann_lip.py extract
+python experiments/steinemann_lip.py simulate
+python experiments/steinemann_lip.py analyse
+python experiments/steinemann_lip.py posterior
 ```
 
 `recovery_scaling.py simulate` skips datasets already cached in `results/recovery/`; delete a file to regenerate it.
